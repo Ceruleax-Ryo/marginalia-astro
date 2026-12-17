@@ -1,0 +1,74 @@
+@media print {
+  @page {
+    size: auto;
+    margin: 19mm 21mm;
+  }
+  .read main {
+    padding: 0;
+    width: 100%;
+  }
+  body.read {
+    background: white;
+  }
+  .readerbar,
+  .neighbors,
+  #uiScale,
+  .control,
+  .print,
+  .copy,
+  dialog,
+  #uiNotice,
+  footer.wrap {
+    display: none !important;
+  }
+  article {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    --pad: 0px;
+  }
+  .running,
+  .folio {
+    margin: 0;
+  }
+  .folio {
+    margin-top: 28px;
+  }
+  .titleblock {
+    margin: 27px auto 18px;
+  }
+  .titleblock h1 {
+    font-size: 23pt;
+  }
+  .titleblock p,
+  .part p {
+    font-size: 11pt;
+    line-height: 1.75;
+    widows: 2;
+    orphans: 2;
+  }
+  .part {
+    margin-top: 22px;
+  }
+  .part h2 {
+    font-size: 13pt;
+    break-after: avoid;
+  }
+  .specimen {
+    max-width: 115mm;
+    margin: 0 auto 16px;
+  }
+  .specimen,
+  .equation,
+  table,
+  .titleblock {
+    break-inside: avoid;
+  }
+  .part table th,
+  .part table td {
+    padding: 5px;
+  }
+  .end {
+    margin: 20px 0;
+  }
+}

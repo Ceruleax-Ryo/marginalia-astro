@@ -1,0 +1,172 @@
+@import './theme.css';
+:root {
+  --song:
+    'Newsreader Variable', 'Noto Serif SC', 'Songti SC', 'Source Han Serif SC', 'STSong', SimSun,
+    serif;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --roman: 'Newsreader Variable', Baskerville, 'Baskerville Old Face', 'Times New Roman', serif;
+  --sans: system-ui, 'Noto Sans SC', 'PingFang SC', 'Microsoft Yahei', sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scrollbar-gutter: stable;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.7 var(--song);
+  margin: 0;
+}
+button,
+a,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+a {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+a {
+  text-decoration: none;
+}
+button {
+  border: none;
+  background: none;
+  padding: 0;
+}
+button:hover,
+a:hover,
+nav a[aria-current='page'],
+.active,
+button[aria-pressed='true'] {
+  color: var(--blue);
+}
+button:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.wrap {
+  width: min(90%, 900px);
+  margin-inline: auto;
+}
+@media screen {
+  body:not(.read) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  body:not(.read) > main {
+    flex: 1 0 auto;
+  }
+}
+header,
+nav,
+.name,
+#uiSearch,
+.tools,
+.filters,
+.views,
+footer,
+.neighbors,
+.searchbar {
+  display: flex;
+  align-items: center;
+}
+header,
+footer,
+.neighbors {
+  justify-content: space-between;
+}
+header {
+  height: 70px;
+  border-bottom: 1px solid var(--ink);
+}
+.name {
+  font: 550 27px/1 var(--roman);
+  letter-spacing: -0.04em;
+  padding-top: 5px;
+  white-space: nowrap;
+}
+.tools span,
+footer span {
+  font: 12px var(--mono);
+  letter-spacing: 0.09em;
+}
+header.wrap,
+header.wrap nav,
+.site-actions {
+  gap: clamp(12px, 5vw - 23px, 24px);
+}
+.site-actions {
+  display: flex;
+  align-items: center;
+}
+header.wrap nav {
+  margin-inline-start: auto;
+}
+nav {
+  font: 14px var(--sans);
+}
+nav a {
+  position: relative;
+  padding: 9px 0;
+}
+nav a[aria-current='page']:after {
+  content: '';
+  position: absolute;
+  background: var(--blue);
+  height: 2px;
+  bottom: 1px;
+  left: 1px;
+  right: 1px;
+}
+#uiSearch {
+  gap: 9px;
+  min-height: 40px;
+  min-width: 30px;
+  justify-content: center;
+}
+kbd {
+  font: 12px var(--mono);
+  padding: 2px 5px;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+.theme {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  min-height: 40px;
+}
+.theme svg {
+  width: 18px;
+  height: 18px;
+  display: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+html:not([data-theme]) .theme .i-sys {
+  display: block;
+}
+html[data-theme='light'] .theme .i-light {
+  display: block;
+}
+html[data-theme='dark'] .theme .i-dark {
+  display: block;
+}

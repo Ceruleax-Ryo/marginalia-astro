@@ -1,0 +1,169 @@
+.part {
+  counter-reset: chapter;
+  font-size: var(--size);
+  line-height: 1.95;
+  min-width: 0;
+}
+.part :is(h2, h3, h4, li, a) {
+  scroll-margin-top: 78px;
+}
+.part > h2:not(:first-child) {
+  margin-top: 2.25em;
+}
+.part > h2::before {
+  counter-increment: chapter;
+  content: counter(chapter, decimal-leading-zero);
+}
+.part h3 {
+  font-size: 1.06em;
+  margin-block: 1.7em 0.6em;
+}
+.part a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.part blockquote {
+  margin: 1.6em 0;
+  border-left: 2px solid var(--blue);
+  padding-left: 1.3em;
+  color: var(--muted);
+}
+.part :is(img, video, svg) {
+  max-width: 100%;
+  height: auto;
+}
+.part figure:not(.specimen) {
+  margin: 2em 0;
+  text-align: center;
+}
+.part pre {
+  max-width: 100%;
+  overflow: auto;
+  line-height: 1.6;
+  padding: 1em;
+  border: 1px solid var(--rule);
+}
+.part pre,
+.part pre span {
+  color: var(--shiki-light) !important;
+  background-color: var(--shiki-light-bg) !important;
+  font-style: var(--shiki-light-font-style) !important;
+  font-weight: var(--shiki-light-font-weight) !important;
+  text-decoration: var(--shiki-light-text-decoration) !important;
+}
+@media screen and (prefers-color-scheme: dark) {
+  .part pre,
+  .part pre span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+    text-decoration: var(--shiki-dark-text-decoration) !important;
+  }
+}
+@media screen {
+  html[data-theme='dark'] .part pre,
+  html[data-theme='dark'] .part pre span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+    text-decoration: var(--shiki-dark-text-decoration) !important;
+  }
+}
+html[data-theme='light'] .part pre,
+html[data-theme='light'] .part pre span {
+  color: var(--shiki-light) !important;
+  background-color: var(--shiki-light-bg) !important;
+  font-style: var(--shiki-light-font-style) !important;
+  font-weight: var(--shiki-light-font-weight) !important;
+  text-decoration: var(--shiki-light-text-decoration) !important;
+}
+.part code {
+  font: 0.88em/1.7 var(--mono);
+}
+.part :not(pre) > code {
+  background: var(--paper);
+  padding: 0.14em 0.25em;
+}
+.part table {
+  max-width: 100%;
+  table-layout: fixed;
+}
+@media (max-width: 600px) {
+  .part table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+.part .footnotes {
+  border-top: 1px solid var(--rule);
+  margin-top: 3em;
+  padding-top: 1.5em;
+}
+.part .footnotes h2 {
+  font-size: 16px;
+  margin: 0 0 18px;
+}
+.footnotes h2:lang(zh-CN)::after {
+  content: 'NOTES' / '';
+  font: 11px var(--mono);
+  color: var(--blue);
+  letter-spacing: 0.08em;
+  margin-left: 12px;
+}
+.footnotes ol {
+  padding-left: 2em;
+  list-style: decimal-leading-zero;
+}
+.footnotes li::marker {
+  font: 13px var(--mono);
+  color: var(--blue);
+}
+.part .footnotes p {
+  font-size: max(14px, calc(var(--size) - 2px));
+  color: var(--muted);
+  line-height: 1.9;
+  padding-left: 0.6em;
+}
+.part sup {
+  line-height: 0;
+}
+.part sup a,
+.footnotes a[data-footnote-backref] {
+  text-decoration: none;
+  padding: 0.2em;
+}
+.part :target:not(h2) {
+  background: var(--highlight);
+}
+#uiToNote {
+  display: inline-block;
+  padding-block: 12px;
+}
+
+article:lang(en) .part p {
+  text-align: left;
+  font-size: inherit;
+  line-height: inherit;
+}
+article:lang(en) .part .footnotes p {
+  font-size: var(--size);
+}
+
+@media print {
+  .part > h2:not(:first-child) {
+    margin-top: 1.5em;
+  }
+  .part pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .part :is(h2, h3) {
+    break-after: avoid;
+  }
+  .part .footnotes p {
+    font-size: 10pt;
+  }
+}

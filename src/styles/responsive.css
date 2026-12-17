@@ -1,0 +1,96 @@
+@media (max-width: 720px) {
+  header.wrap {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 12px 0;
+    gap: 2px 8px;
+    border-color: var(--rule);
+  }
+  .site-actions {
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+  header.wrap nav {
+    order: 1;
+    width: 100%;
+    gap: 0;
+    justify-content: space-between;
+  }
+  nav a {
+    padding: 12px 1px;
+  }
+  header.wrap nav a:is([aria-current], :hover, :focus-visible)::after {
+    bottom: -1px;
+  }
+  .tools .filters {
+    flex-wrap: nowrap;
+    gap: 0 clamp(10px, 4vw, 26px);
+    font-size: 13px;
+  }
+  .fgroup {
+    display: none;
+  }
+  .filter-choice {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    min-width: 0;
+    max-width: 50%;
+  }
+  .filter-choice select {
+    appearance: none;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 0 18px 0 0;
+    height: 44px;
+    max-width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .filter-choice select.active,
+  .filter-choice:has(.active)::after {
+    color: var(--blue);
+  }
+  .filter-choice option {
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .filter-choice option:disabled {
+    color: GrayText;
+  }
+  .filter-choice::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.4px 1.4px 0;
+    transform: translateY(-2px) rotate(45deg);
+    pointer-events: none;
+  }
+  #reset-choice {
+    display: block;
+    flex: none;
+    padding: 0 5px;
+    min-height: 44px;
+    margin-left: auto;
+    color: var(--blue);
+  }
+  @media (max-width: 360px) {
+    .tools .filters {
+      gap: 8px;
+    }
+    #reset-choice {
+      padding-inline: 2px;
+    }
+  }
+  .theme,
+  #uiSearch {
+    min-width: 36px;
+  }
+}

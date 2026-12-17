@@ -1,0 +1,59 @@
+export interface SearchEntry {
+  title: string
+  number: string
+  text: string
+  href: string
+  date: string
+  lang: string
+  headings: string
+  tags: string
+}
+
+// Normalize once per index load, keeping original case for displayed excerpts.
+export function prepareIndex(entries: SearchEntry[]) {
+  return entries.map((entry) => {
+    const text = entry.text.replace(/\s+/g, ' ')
+    const dateLabel = entry.date.replaceAll('-', '.')
+    return {
+      ...entry,
+      text,
+      dateLabel,
+      lowerTitle: entry.title.toLowerCase(),
+      lowerText: text.toLowerCase(),
+      metadata: [entry.number, entry.date, dateLabel, entry.tags].join(' ').toLowerCase(),
+      headings: entry.headings.toLowerCase(),
+    }
+  })
+}
+
+type Index = ReturnType<typeof prepareIndex>
+
+export function search(index: Index, query: string) {
+  const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))]
+  if (!terms.length) return { terms, matches: index }
+  const ranked = []
+  // Require every term, preserving publication order for equal scores.
+  for (const hit of index) {
+    let rank = 0
+    const matches = terms.every((term) => {
+      if (hit.lowerTitle.includes(term)) rank += 2
+      else if (hit.headings.includes(term)) rank++
+      else return hit.metadata.includes(term) || hit.lowerText.includes(term)
+      return true
+    })
+    if (matches) ranked.push({ hit, rank })
+  }
+  ranked.sort((a, b) => b.rank - a.rank)
+  return { terms, matches: ranked.map(({ hit }) => hit) }
+}
+
+export function excerpt(hit: Index[number], terms: string[]) {
+  for (const term of terms) {
+    const at = hit.lowerText.indexOf(term)
+    if (at < 0) continue
+    const start = Math.max(0, at - 18)
+    const end = at + term.length + 38
+    return (start ? '…' : '') + hit.text.slice(start, end) + (end < hit.text.length ? '…' : '')
+  }
+  return ''
+}

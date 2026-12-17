@@ -1,0 +1,36 @@
+---
+import { link, english, type Post } from '../posts'
+import { day, serial, categoryKey, categoryEnglish } from '../site'
+import PostLanguage from './PostLanguage.astro'
+interface Props {
+  post: Post
+  compact?: boolean
+}
+const { post, compact } = Astro.props
+const p = post.data
+---
+
+<a
+  class:list={['entry', { compact }]}
+  href={link(post)}
+  data-id={post.id}
+  data-category={categoryKey(p.category)}
+  data-paired={post.edition ? '' : undefined}
+  lang={english(post) ? 'en' : 'zh-CN'}
+>
+  <span class="num">Nº {serial(p.number)}</span>
+  <div class="info">
+    <h3>{p.title}</h3>
+    <span class="category">
+      <span lang="zh-CN" data-en={categoryEnglish(p.category)}>
+        {categoryKey(p.category)}
+      </span>{' '}
+      <PostLanguage post={post} />
+    </span>
+    {!compact && p.abstract && <p>{p.abstract}</p>}
+  </div>
+  <time datetime={day(p.date)}>{day(p.date).replaceAll('-', '.')}</time>
+  <span class="arrow" aria-hidden="true">
+    ↗
+  </span>
+</a>

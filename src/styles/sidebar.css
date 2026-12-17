@@ -1,0 +1,374 @@
+/* Reading navigation shares one DOM tree across desktop and mobile. */
+#uiReaderRail {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: max(0px, calc(50% - 724px));
+  height: 100vh;
+  height: 100dvh;
+  width: clamp(244px, calc(50% - 415px), 287px);
+  padding: clamp(24px, 5vh, 64px) 24px 28px 32px;
+  font: 13px/1.5 var(--sans);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+#uiReaderRail > * {
+  flex: none;
+}
+#uiReaderRail .rail-home {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  font: 550 27px/1 var(--roman);
+  letter-spacing: -0.045em;
+  color: var(--blue);
+}
+.rail-top,
+.rail-actions,
+.rail-heading,
+#uiLocate,
+.rail-actions button,
+.setting,
+.options {
+  display: flex;
+  align-items: center;
+}
+.rail-top {
+  justify-content: space-between;
+}
+#uiFoldRail {
+  display: none;
+  width: 40px;
+  place-items: center;
+  margin-right: -10px;
+}
+#uiReaderRail #uiFoldRail svg {
+  width: 18px;
+  height: 18px;
+}
+#uiReaderRail .compact-action {
+  display: none;
+}
+#uiReaderRail :is(button:not(:disabled), a):hover {
+  color: var(--blue);
+}
+#uiReaderRail button:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--blue) 6%, transparent);
+}
+#uiReaderRail button:disabled {
+  cursor: default;
+}
+#uiReaderRail [data-theme-choice] {
+  display: grid;
+  place-items: center;
+}
+#uiReaderRail [data-theme-choice][aria-pressed='true'] svg {
+  stroke-width: 2;
+}
+#uiReaderRail #uiLocate {
+  gap: 10px;
+  width: 100%;
+  margin-top: 18px;
+  padding-inline: 10px;
+  border: 1px solid color-mix(in srgb, var(--rule) 84%, transparent);
+  color: var(--muted);
+}
+#uiReaderRail #uiLocate:hover {
+  border-color: var(--tick-minor);
+}
+#uiReaderRail svg {
+  height: 16px;
+  width: 16px;
+}
+#uiLocate kbd {
+  margin-left: auto;
+}
+.rail-heading {
+  gap: 14px;
+  font-size: 12px;
+  margin: clamp(20px, 4vh, 50px) 0 12px;
+}
+.rail-heading i {
+  height: 1px;
+  flex: 1;
+  background: var(--rule);
+}
+#uiChapbox a {
+  display: grid;
+  grid-template-columns: 2.5em 1fr;
+  position: relative;
+  align-items: baseline;
+  padding: 8px 0;
+  min-height: 36px;
+  color: var(--ink);
+  font: 14px/1.6 var(--song);
+}
+#uiChapbox a:has(span:lang(en)) {
+  font: 16px/1.4 var(--roman);
+  grid-template-columns: 2.2em 1fr;
+}
+#uiChapbox small {
+  color: var(--muted);
+  font: 11px var(--measure);
+}
+#uiChapbox a:is(.active, :hover),
+#uiChapbox a:is(.active, :hover) small {
+  color: var(--blue);
+}
+#uiChapbox .chapter-mark {
+  pointer-events: none;
+  position: absolute;
+  left: -13px;
+  top: 17px;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.rail-preferences {
+  margin-top: auto;
+  padding-top: 36px;
+}
+.setting {
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: clamp(126px, 66%, 156px);
+  align-items: center;
+}
+.options button {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  white-space: nowrap;
+}
+.options button[aria-pressed='true'] {
+  font-weight: 600;
+}
+#uiReaderRail .rail-actions {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+  font-size: 12px;
+}
+.rail-actions button {
+  gap: 8px;
+  color: var(--muted);
+}
+.open-rail {
+  width: 40px;
+  flex: none;
+}
+@media screen and (min-width: 1160px) {
+  #uiFoldRail {
+    display: grid;
+  }
+  .open-rail,
+  .readerbar #uiSearch,
+  .folio .print {
+    display: none;
+  }
+  body.read main {
+    margin-left: max(calc(50% - 392px), 254px);
+  }
+  .read .folio {
+    justify-content: center;
+  }
+  .readerbar .trail {
+    letter-spacing: 0.02em;
+  }
+  .readerbar .trail [lang] {
+    color: var(--ink);
+  }
+}
+@media (width < 1160px) {
+  #uiReaderRail {
+    top: calc(100% + 4px);
+    position: absolute;
+    left: 8px;
+    width: min(292px, calc(100vw - 32px));
+    height: auto;
+    max-height: calc(100dvh - 116px);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow-article);
+    padding: 14px 23px 10px;
+  }
+  .open-rail[aria-expanded='false'] ~ #uiReaderRail,
+  #uiReaderRail #uiLocate {
+    display: none;
+  }
+  .open-rail {
+    margin-left: -7px;
+  }
+  #uiReaderRail .rail-heading {
+    margin: 10px 0 4px;
+  }
+  #uiReaderRail .rail-preferences {
+    padding-top: 16px;
+  }
+  .read .readerbar {
+    padding-left: 14px;
+  }
+  .readerbar.scrolled #uiReaderRail {
+    max-height: calc(100dvh - 64px);
+  }
+}
+@media (min-width: 1160px) and (max-width: 1279px) {
+  #uiReaderRail {
+    padding-inline: 24px 16px;
+  }
+}
+@media print {
+  #uiReaderRail {
+    display: none;
+  }
+}
+@media screen and (min-width: 1160px) {
+  html[data-rail='compact'] body.read main {
+    margin-inline: auto;
+  }
+  [data-rail='compact'] #uiReaderRail {
+    width: 84px;
+    padding-inline: 22px;
+    align-items: center;
+  }
+  [data-rail='compact']
+    #uiReaderRail
+    :is(
+      .rail-home,
+      #uiLocate span,
+      kbd,
+      #uiChapbox span,
+      .rail-heading,
+      .setting > span:first-child,
+      .setting:not(:first-child, .language-setting),
+      .rail-actions span
+    ) {
+    display: none;
+  }
+  [data-rail='compact'] #uiFoldRail {
+    margin: 0;
+  }
+  [data-rail='compact'] .fold-arrow {
+    transform: translateX(30px) scaleX(-1);
+  }
+  [data-rail='compact'] #uiReaderRail #uiLocate {
+    margin-top: 8px;
+    justify-content: center;
+    padding: 0;
+    border-color: transparent;
+  }
+  [data-rail='compact'] #uiChapbox {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+  [data-rail='compact'] #uiChapbox a {
+    display: grid;
+    grid-template-columns: 1fr;
+    place-items: center;
+    padding: 0;
+    width: 40px;
+    min-height: 32px;
+  }
+  [data-rail='compact'] #uiChapbox .chapter-mark {
+    left: 0;
+    top: calc(50% - 2.5px);
+  }
+  [data-rail='compact'] .rail-preferences {
+    width: 40px;
+    padding-top: 26px;
+  }
+  [data-rail='compact'] #uiReaderRail :is(.options, .rail-actions) {
+    flex-direction: column;
+    width: 100%;
+    gap: 0;
+  }
+  [data-rail='compact'] #uiReaderRail .options {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  [data-rail='compact'] #uiReaderRail .compact-action {
+    display: grid;
+    place-items: center;
+    font: 500 12px var(--sans);
+  }
+  [data-rail='compact'] #uiReaderRail button {
+    width: 40px;
+    justify-content: center;
+    min-height: 36px;
+  }
+  [data-rail='compact'] #uiReaderRail .rail-actions {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  [data-rail='compact'] #uiFontValue {
+    font-size: 10px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  #uiChapbox a,
+  #uiChapbox small {
+    transition: color 0.16s;
+  }
+  #uiChapbox a span {
+    transition: translate var(--move);
+  }
+  #uiChapbox a.active span {
+    translate: 3px 0;
+  }
+  @media (width < 1160px) {
+    #uiReaderRail {
+      transform-origin: 16px 0;
+      transition:
+        opacity 150ms,
+        transform var(--move),
+        display 210ms allow-discrete;
+    }
+    .open-rail[aria-expanded='false'] ~ #uiReaderRail {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.975);
+      pointer-events: none;
+      transition:
+        opacity 140ms,
+        transform 160ms,
+        display 160ms allow-discrete;
+    }
+    @starting-style {
+      .open-rail[aria-expanded='true'] ~ #uiReaderRail {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.975);
+      }
+    }
+  }
+}
+
+.static-chapters {
+  display: none;
+}
+@media screen and (width < 1160px) {
+  .static-chapters {
+    display: block;
+    margin-block: 1.5em;
+    border-block: 1px solid var(--rule);
+    padding-block: 0.6em;
+  }
+  .static-chapters summary {
+    cursor: pointer;
+    color: var(--blue);
+  }
+  .static-chapters a {
+    display: block;
+    padding-block: 0.4em;
+  }
+}

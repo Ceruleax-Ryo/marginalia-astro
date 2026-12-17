@@ -1,0 +1,49 @@
+{
+  "name": "marginalia-astro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A bilingual, typography-focused Astro journal with Markdown, MDX and static search.",
+  "author": "Ceruleax Ryo",
+  "license": "MIT",
+  "keywords": [
+    "astro",
+    "astro-template",
+    "blog",
+    "mdx",
+    "bilingual"
+  ],
+  "type": "module",
+  "engines": {
+    "node": "^22.22.3 || ^24.16.0 || >=26.3.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "verify": "node scripts/verify-build.mjs",
+    "test": "node --experimental-strip-types --test article-metadata.test.mjs geometry.test.mjs languages.test.mjs search.test.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.2.0",
+    "@astrojs/mdx": "^5.0.0",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "astro": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.5",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

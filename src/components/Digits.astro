@@ -1,0 +1,126 @@
+---
+const range = (n: number) => Array.from({ length: n }, (_, i) => i)
+const layers = [7, 10, 8, 10].map((count, layer) =>
+  range(count).map((i) => ({
+    x: [185, 303, 414, 518][layer],
+    y: 223 - layer * 8 + (i - (count - 1) / 2) * [36, 34, 36, 31][layer],
+    active: [[1, 3, 5], [2, 6], [2, 5], [7]][layer].includes(i),
+  })),
+)
+const pixels = [
+  '00000000000000',
+  '00000000000000',
+  '00267899998400',
+  '00999867999700',
+  '00210000397000',
+  '00000000991000',
+  '00000005950000',
+  '00000019900000',
+  '00000079500000',
+  '00000399000000',
+  '00000995000000',
+  '00002980000000',
+  '00000110000000',
+  '00000000000000',
+]
+const links = layers.slice(1).map((nodes, i) =>
+  layers[i].flatMap((a) =>
+    nodes.map((b) => ({
+      path: 'M' + a.x + ' ' + a.y + 'L' + b.x + ' ' + b.y,
+      active: a.active && b.active,
+    })),
+  ),
+)
+---
+
+<ellipse cx="313" cy="392" rx="265" ry="14" fill="url(#soft-shadow)" stroke="none" />
+<g>
+  <g opacity=".6" stroke-width=".9" stroke-dasharray="2 5">
+    {layers[0].map((node) => (
+      <path d={'M134 193L' + node.x + ' ' + node.y} />
+    ))}
+  </g>
+  <g class="layer-input" transform="matrix(.82 -.29 0 1 13 160)">
+    <path d="M140 0l7 4v140l-7 -4ZM0 140l7 4h140l-7 -4Z" fill="url(#engraving)" />
+    <rect width="140" height="140" fill="var(--paper)" stroke-width="1.6" />
+    {pixels.map((row, y) =>
+      row
+        .split('')
+        .map(
+          (value, x) =>
+            value !== '0' && (
+              <rect
+                x={x * 10}
+                y={y * 10}
+                width="10"
+                height="10"
+                stroke="none"
+                fill="currentColor"
+                opacity={Number(value) / 9}
+              />
+            ),
+        ),
+    )}
+    <path
+      d={range(13)
+        .map((i) => 'M0 ' + (10 * i + 10) + 'h140M' + (10 * i + 10) + ' 0v140')
+        .join('')}
+      opacity=".52"
+      stroke-width=".8"
+    />
+    <path d="M0 -9v-8m0 4h140m0 4v-8" />
+    <text x="70" y="-23">
+      14 × 14
+    </text>
+  </g>
+  {links.map((bank, i) => (
+    <g>
+      <path d={bank.map((l) => l.path).join('')} opacity=".24" stroke-width=".85" />
+      {bank
+        .filter((l) => l.active)
+        .map((l) => (
+          <g>
+            <path d={l.path} stroke-width="1.75" opacity=".94" />
+            <path
+              class="signal"
+              d={l.path}
+              pathLength="100"
+              style={'animation-delay:' + i * 1.35 + 's'}
+            />
+          </g>
+        ))}
+    </g>
+  ))}
+  {layers.map((nodes, l) =>
+    nodes.map(({ x, y, active }, i) => (
+      <g transform={'translate(' + x + ' ' + y + ')'}>
+        <circle r="9" stroke-width="1.4" fill="var(--paper)" />
+        <circle
+          class:list={{ firing: active }}
+          style={active ? `animation-delay:${l * 1.35}s` : undefined}
+          r="8.6"
+          stroke="none"
+          fill={active ? 'var(--blue)' : 'url(#pearl)'}
+        />
+        {active && <circle cx="-3" cy="-4" r="2.6" fill="var(--paper)" stroke="none" />}
+        {l === 3 && (
+          <g>
+            <text x="27" y="5">
+              {i}
+            </text>
+            <rect
+              class="probability"
+              x="42"
+              y="-5"
+              width={[1, 1.5, 3, 1.5, 1, 1, 1, 44, 1, 2][i]}
+              height="10"
+              fill={i === 7 ? 'var(--accent)' : 'currentColor'}
+              stroke="none"
+            />
+            {i === 7 && <circle r="14" stroke="var(--accent)" stroke-width="2" />}
+          </g>
+        )}
+      </g>
+    )),
+  )}
+</g>

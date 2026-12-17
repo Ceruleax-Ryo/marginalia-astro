@@ -1,0 +1,43 @@
+---
+import { diagram } from '../diagram'
+---
+
+<figure class="specimen" data-spacing>
+  <div class="spacing-plot" set:html={diagram(2)} />
+  <figcaption>
+    <b>图 1</b>　六个字框与五处空隙（等比示意）
+  </figcaption>
+  <div class="control">
+    <label>
+      <span>
+        <span data-en="Spacing" lang="zh-CN">
+          字距
+        </span>{' '}
+        <i>s</i>
+      </span>
+      <input type="range" min="0" max="12" step="1" value="2" />
+    </label>
+    <output>2 px</output>
+  </div>
+</figure>
+<script>
+  import { en } from '../scripts/language'
+  import { diagram } from '../diagram'
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-spacing]')) {
+    const slider = figure.querySelector('input')!
+    function update() {
+      const s = Number(slider.value)
+      figure.querySelector('.spacing-plot')!.innerHTML = diagram(s)
+      figure.querySelector('output')!.textContent = s + ' px'
+      slider.setAttribute(
+        'aria-valuetext',
+        en
+          ? s + ' px, line width ' + (192 + 5 * s) + ' px'
+          : s + ' 像素，行宽 ' + (192 + 5 * s) + ' 像素',
+      )
+    }
+    window.addEventListener('ui-change', update)
+    slider.addEventListener('input', update)
+    update()
+  }
+</script>

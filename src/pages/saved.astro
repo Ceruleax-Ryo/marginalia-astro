@@ -1,0 +1,30 @@
+---
+import Site from '../layouts/Site.astro'
+import Row from '../components/Row.astro'
+import { published } from '../posts'
+import { url } from '../site'
+---
+
+<Site title="收藏">
+  <div class="subhead">
+    <h1 data-en="Saved">收藏</h1>
+    <p>
+      <span data-en="Saved on this device">本机收藏</span> · <span id="uiTotal">0</span>
+      <span class="secondary"> 篇</span>
+    </p>
+  </div>
+  <noscript>查看本机收藏需要开启 JavaScript。</noscript>
+  <p id="uiEmpty" hidden>
+    <span data-en="Use the bookmark at the top of a post to save it here.">
+      点击文章右上角的书签即可收藏。
+    </span>{' '}
+    <a data-en="Browse posts →" class="blue" href={url('contents/')}>
+      浏览文章 →
+    </a>
+  </p>
+  <section id="uiShelf" hidden>
+    {(await published()).map((post) => (
+      <Row post={post} />
+    ))}
+  </section>
+</Site>

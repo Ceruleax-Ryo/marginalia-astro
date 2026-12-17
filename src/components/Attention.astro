@@ -1,0 +1,132 @@
+---
+const sentence = Array.from('猫跳上窗台，它睡着了')
+const focus = 6
+const strongest = [0, 0, 1, 2, 3, 4, 0, 6, 7, 8]
+const x = (n: number) => n * 50 + 25
+---
+
+<figure class="attention" aria-label="因果自注意力示意">
+  <div class="plot">
+    <svg viewBox="0 0 500 154" aria-hidden="true">
+      {sentence.map((_, i) => (
+        <g data-arcs={i} style={i === focus ? '' : 'display:none'}>
+          {sentence.slice(0, i).map((_, j) => {
+            const h = 141 - (i - j) * 14
+            return (
+              <path
+                d={`M${x(j)} 151 C${x(j)} ${h - 32} ${x(i)} ${h - 32} ${x(i)} 151`}
+                opacity={strongest[i] === j ? 1 : 0.35}
+                stroke-width={strongest[i] === j ? 2.6 : 1.25}
+              />
+            )
+          })}
+        </g>
+      ))}
+      {sentence.map((_, i) => (
+        <circle cx={x(i)} cy="151" r="3" fill="currentColor" />
+      ))}
+    </svg>
+    <div class="glyphs" role="group" aria-label="选择当前位置">
+      {sentence.map((c, i) => (
+        <button
+          type="button"
+          aria-pressed={i === focus}
+          data-focus={strongest[i]}
+          class:list={{ key: i === strongest[focus] }}
+          aria-label={`第 ${i + 1} 位，${c}`}
+        >
+          {c}
+        </button>
+      ))}
+    </div>
+    <div class="offsets" aria-hidden="true">
+      {sentence.map((_, i) => (
+        <span>{String(i + 1).padStart(2, '0')}</span>
+      ))}
+    </div>
+  </div>
+  <figcaption>
+    <span>FIG. 01</span> 自注意力 · 示例权重 <span class="js hint">点字切换位置</span>
+  </figcaption>
+  <span class="sr" role="status"></span>
+</figure>
+<script>
+  const keys = Array.from(document.querySelectorAll<HTMLButtonElement>('.glyphs button'))
+  const arcs = document.querySelectorAll<SVGGElement>('[data-arcs]')
+  const status = document.querySelector('.attention [role=status]')!
+  keys.forEach((key, index) =>
+    key.addEventListener('click', () => {
+      const target = Number(key.dataset.focus)
+      keys.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === index))
+        button.classList.toggle('key', i === target)
+        arcs[i].style.display = i === index ? '' : 'none'
+      })
+      status.textContent =
+        index === 0
+          ? '第一个字没有前文。'
+          : `示例中，「${key.textContent}」对前文「${keys[target].textContent}」的权重最大。`
+    }),
+  )
+</script>
+<style>
+  .plot {
+    padding: 0 3% 17px;
+    color: var(--blue);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+  }
+  .glyphs,
+  .offsets {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    justify-items: center;
+  }
+  .glyphs button {
+    width: 88%;
+    aspect-ratio: 1;
+    min-height: 34px;
+    line-height: 1;
+    font-size: clamp(16px, 1.75vw, 22px);
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  }
+  .glyphs button.key,
+  .glyphs button:hover {
+    background: var(--plot-gap);
+    border-color: currentColor;
+  }
+  .glyphs button[aria-pressed='true'] {
+    color: var(--paper);
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+  .offsets {
+    color: var(--muted);
+    font: 11px var(--measure);
+    margin-top: 7px;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (max-width: 440px) {
+    .plot {
+      padding-inline: 0;
+    }
+    .glyphs button {
+      width: 94%;
+    }
+    .offsets {
+      font-size: 10px;
+    }
+  }
+</style>

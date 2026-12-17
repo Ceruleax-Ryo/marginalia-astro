@@ -1,0 +1,10 @@
+node_modules/
+.astro/
+dist/
+public/
+src/content/
+tests/fixtures/
+package-lock.json
+*.md
+*.zip
+.env*

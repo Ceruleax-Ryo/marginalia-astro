@@ -1,0 +1,31 @@
+---
+import Site from '../layouts/Site.astro'
+import Row from '../components/Row.astro'
+import { published } from '../posts'
+const posts = await published()
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))]
+---
+
+<Site title="归档">
+  <div class="subhead">
+    <h1>
+      <span data-en="Archive">归档</span>{' '}
+      <i class="secondary" lang="en" aria-hidden="true">
+        Archive
+      </i>
+    </h1>
+    <p data-en={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'} · Newest first`}>
+      共 {posts.length} 篇 · 按发表时间排列
+    </p>
+  </div>
+  {years.map((y) => (
+    <section>
+      <h2 class="year">{y}</h2>
+      {posts
+        .filter((p) => p.data.date.getUTCFullYear() === y)
+        .map((post) => (
+          <Row post={post} compact />
+        ))}
+    </section>
+  ))}
+</Site>

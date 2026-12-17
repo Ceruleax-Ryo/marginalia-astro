@@ -1,0 +1,23 @@
+---
+interface Props {
+  label: string
+  description: string
+}
+const { label, description } = Astro.props
+---
+
+<canvas
+  width="1240"
+  height="860"
+  data-drawing="descent"
+  role="img"
+  aria-label={label}
+  data-label-en={description}
+></canvas>
+<style>
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 620 / 430;
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+import Article from '../layouts/Article.astro'
+import { published } from '../posts'
+export async function getStaticPaths() {
+  const posts = await published()
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, older: posts[i + 1], newer: posts[i - 1] },
+  }))
+}
+---
+
+<Article {...Astro.props} />

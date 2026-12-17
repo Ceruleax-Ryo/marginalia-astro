@@ -1,0 +1,164 @@
+---
+const range = (length: number) => Array.from({ length }, (_, i) => i)
+const size = 8
+const cells = range(size).flatMap((i) => range(size).map((j) => ({ i, j })))
+// Project a square grid onto the same axonometric plane at every stage.
+const plane = 'matrix(1 .43 -1 .43 0 -82.56)'
+const banks = [6, 10, 6].map((count, layer) =>
+  range(count).map((i) => ({
+    x: (i - (count - 1) / 2) * (layer === 1 ? 23 : 32),
+    y: 33 - layer * 48,
+  })),
+)
+const scores = [8, 16, 10, 28, 13, 42, 20, 9, 12, 33, 61, 17, 11, 22, 8, 14]
+---
+
+<figure class="stack">
+  <svg viewBox="0 0 560 570" role="img" aria-labelledby="stack-title stack-desc">
+    <title id="stack-title">Transformer 解码器分层示意图</title>
+    <desc id="stack-desc">
+      由下向上，词元嵌入经过多层因果自注意力和前馈网络，最后映射为下一词元的分数。省略了归一化和残差连接。
+    </desc>
+    <defs>
+      <pattern id="etch" width="4" height="4" patternUnits="userSpaceOnUse">
+        <path d="M-1 1L1 -1 M0 4L4 0 M3 5L5 3" stroke="currentColor" stroke-width=".55" />
+      </pattern>
+      <g id="plate" stroke="currentColor" stroke-linejoin="round">
+        <path fill="var(--plot-gap)" d="M-156 0L0 67 156 0v7L0 74 -156 7Z" />
+        <path fill="url(#etch)" d="M0 67L156 0v7L0 74Z" />
+        <path fill="var(--paper)" d="M-156 0L0 -67 156 0 0 67Z" />
+        <path fill="none" stroke-width=".6" d="M-143 0L0 -61.5 143 0 0 61.5Z" />
+        {[-1, 1].map((side) => (
+          <ellipse cx={side * 145} cy="0" rx="3.4" ry="1.6" fill="none" />
+        ))}
+      </g>
+      <path id="tip" d="M-3 4L0 -2 3 4" fill="none" stroke="currentColor" />
+    </defs>
+    <g transform="translate(280 0)" fill="none" stroke="currentColor">
+      <path stroke-dasharray="3 5" opacity=".55" d="M-156 100V461M156 100V461M0 49V530" />
+      {[-1, 1].map((side) => (
+        <g transform={'translate(' + side * 156 + ' 0)'}>
+          {[154, 294, 409].map((y) => (
+            <use href="#tip" y={y} />
+          ))}
+        </g>
+      ))}
+      <g transform="translate(0 461)">
+        <use href="#plate" />
+        <g transform="scale(.68)">
+          <g transform={plane} stroke-width=".8">
+            {cells.map(({ i, j }) => (
+              <rect
+                x={24 * i + 1}
+                y={24 * j + 1}
+                width="22"
+                height="22"
+                fill="currentColor"
+                fill-opacity={0.04 + ((i * 7 + j * 3 + i * j) % 11) / 14}
+              />
+            ))}
+          </g>
+        </g>
+      </g>
+      <g transform="translate(0 348)">
+        <use href="#plate" />
+        <g transform="scale(.68)">
+          <g transform={plane} stroke-width=".8">
+            {cells.map(({ i, j }) => (
+              <rect
+                x={24 * i}
+                y={24 * j}
+                width="24"
+                height="24"
+                fill={i > j ? 'url(#etch)' : 'currentColor'}
+                opacity={i > j ? 0.32 : 1}
+                fill-opacity={i > j ? 1 : i === j ? 0.9 : 0.08 + ((i + 3 * j) % 5) / 9}
+              />
+            ))}
+          </g>
+        </g>
+      </g>
+      <g transform="translate(0 217)">
+        <use href="#plate" />
+        {banks
+          .slice(1)
+          .map((bank, i) =>
+            bank.map((a) =>
+              banks[i].map((b) => (
+                <line x1={b.x} y1={b.y} x2={a.x} y2={a.y} stroke-width=".78" opacity=".48" />
+              )),
+            ),
+          )}
+        {banks.map((bank, i) =>
+          bank.map((a) => (
+            <circle
+              cx={a.x}
+              cy={a.y}
+              r={i === 1 ? 5 : 6}
+              fill={i === 1 ? 'currentColor' : 'var(--paper)'}
+              stroke-width="1.5"
+            />
+          )),
+        )}
+      </g>
+      <g transform="translate(0 90)">
+        <use href="#plate" />
+        {scores.map((h, i) => (
+          <g transform={'translate(' + (i - 7.5) * 13.4 + ' ' + (i - 7.5) * 5.76 + ')'}>
+            <path d={`M-11 0L0 4.7 11 0V${-h}L0 ${-h - 4.7} -11 ${-h}Z`} fill="var(--plot-gap)" />
+            <path d={`M-11 0L0 4.7v${-h}L-11 ${-h}Z`} fill="currentColor" fill-opacity=".65" />
+            <path d={`M-11 ${-h}l11 4.7 11 -4.7`} fill="none" />
+          </g>
+        ))}
+      </g>
+      <g stroke-width=".9">
+        <path d="M72 45l28 -23h65M-100 202l-28 -26h-86M91 343l35 -26h98M-92 472l-34 30h-99" />
+        <path d="M-172 208h-9v151h9" stroke-dasharray="4 2" />
+      </g>
+      <g fill="currentColor" stroke="none">
+        {[
+          [72, 45],
+          [-100, 202],
+          [91, 343],
+          [-92, 472],
+        ].map(([x, y]) => (
+          <circle cx={x} cy={y} r="2.3" />
+        ))}
+        <text x="106" y="15">
+          LOGITS
+        </text>
+        <text x="-214" y="168">
+          FFN
+        </text>
+        <text x="131" y="309">
+          ATTENTION
+        </text>
+        <text x="-225" y="495">
+          EMBEDDING
+        </text>
+        <text x="-194" y="288" text-anchor="end">
+          × N
+        </text>
+      </g>
+    </g>
+  </svg>
+  <figcaption>
+    <span>FIG. 02</span> Transformer 解码器 · 结构简图
+  </figcaption>
+</figure>
+<style>
+  .stack svg {
+    display: block;
+    width: 100%;
+    color: var(--blue);
+  }
+  .stack text {
+    font: 13px var(--measure);
+    letter-spacing: 0.04em;
+  }
+  @media (max-width: 520px) {
+    .stack text {
+      font-size: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,15 @@
+---
+import { english, type Post } from '../posts'
+interface Props {
+  post: Post
+}
+const { post } = Astro.props
+const en = english(post)
+const code = post.edition ? 'ZH & EN' : en ? 'EN' : 'ZH'
+const zhLabel = post.edition ? '中英双语' : en ? '仅英文' : '仅中文'
+const enLabel = post.edition ? 'Chinese and English' : en ? 'English only' : 'Chinese only'
+---
+
+<abbr class="post-language" title={zhLabel} aria-label={zhLabel} data-label-en={enLabel}>
+  {code}
+</abbr>

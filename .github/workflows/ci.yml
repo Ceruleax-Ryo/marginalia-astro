@@ -1,0 +1,30 @@
+name: Check template
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test
+      - name: Check root deployment
+        run: npm run build && npm run verify
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - name: Check project subdirectory
+        env:
+          SITE_URL: https://example.org
+          BASE_PATH: /journal/
+        run: npm run build && npm run verify

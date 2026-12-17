@@ -1,0 +1,141 @@
+:root {
+  --paper: light-dark(#fafaf9, #15171b);
+  --ink: light-dark(#202124, #e4e5e7);
+  --muted: light-dark(#505966, #a5acba);
+  --blue: light-dark(#174bee, #779dff);
+  --rule: light-dark(#d1d5dd, #3a4050);
+  --paper-read: light-dark(#f6f7f9, #13151a);
+  --surface: light-dark(#ffffff, #1c1f27);
+  --surface-alt: light-dark(#fafbfc, #1a1d24);
+  --rule-soft: light-dark(#e3e6eb, #303643);
+  --highlight: light-dark(#eaf2ff, #26355c);
+  --toast-bg: light-dark(#13203c, #2a3550);
+  --toast-fg: light-dark(#eef2fb, #e2e8f5);
+  --tick-minor: light-dark(#a0a7b4, #606b82);
+  --tick-major: light-dark(#5c6269, #818da6);
+  --plot-gap: light-dark(#dae6ff, #232a3a);
+  --backdrop: light-dark(rgb(21 32 56 / 0.2), rgb(5 7 12 / 0.6));
+  --glass-bar: light-dark(rgb(249 251 254 / 0.82), rgb(19 21 26 / 0.82));
+  --shadow-bar:
+    0 1px 0 light-dark(rgb(21 75 221 / 0.12), rgb(0 0 0 / 0.2)),
+    0 6px 15px -11px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.28));
+  --shadow-article: 0 2px 8px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.18));
+  color-scheme: light dark;
+}
+html[data-theme='light'] {
+  color-scheme: light;
+}
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+/* Older browsers without light-dark(): literal token sets per scheme and explicit theme. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --paper: #fafaf9;
+    --ink: #202124;
+    --muted: #505966;
+    --blue: #174bee;
+    --rule: #d1d5dd;
+    --paper-read: #f6f7f9;
+    --surface: #ffffff;
+    --surface-alt: #fafbfc;
+    --rule-soft: #e3e6eb;
+    --highlight: #eaf2ff;
+    --toast-bg: #13203c;
+    --toast-fg: #eef2fb;
+    --tick-minor: #a0a7b4;
+    --tick-major: #5c6269;
+    --plot-gap: #dae6ff;
+    --backdrop: rgb(21 32 56 / 0.2);
+    --glass-bar: rgb(249 251 254 / 0.82);
+    --shadow-bar: 0 1px 0 rgb(21 75 221 / 0.12), 0 6px 15px -11px rgb(0 0 0 / 0.16);
+    --shadow-article: 0 2px 8px rgb(0 0 0 / 0.04);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #15171b;
+      --ink: #e4e5e7;
+      --muted: #a5acba;
+      --blue: #779dff;
+      --rule: #3a4050;
+      --paper-read: #13151a;
+      --surface: #1c1f27;
+      --surface-alt: #1a1d24;
+      --rule-soft: #303643;
+      --highlight: #26355c;
+      --toast-bg: #2a3550;
+      --toast-fg: #e2e8f5;
+      --tick-minor: #606b82;
+      --tick-major: #818da6;
+      --plot-gap: #232a3a;
+      --backdrop: rgb(5 7 12 / 0.6);
+      --glass-bar: rgb(19 21 26 / 0.82);
+      --shadow-bar: 0 1px 0 rgb(0 0 0 / 0.2), 0 6px 15px -11px rgb(0 0 0 / 0.4);
+      --shadow-article: 0 2px 8px rgb(0 0 0 / 0.18);
+      color-scheme: dark;
+    }
+  }
+  html[data-theme='light'] {
+    --paper: #fafaf9;
+    --ink: #202124;
+    --muted: #505966;
+    --blue: #174bee;
+    --rule: #d1d5dd;
+    --paper-read: #f6f7f9;
+    --surface: #ffffff;
+    --surface-alt: #fafbfc;
+    --rule-soft: #e3e6eb;
+    --highlight: #eaf2ff;
+    --toast-bg: #13203c;
+    --toast-fg: #eef2fb;
+    --tick-minor: #a0a7b4;
+    --tick-major: #5c6269;
+    --plot-gap: #dae6ff;
+    --backdrop: rgb(21 32 56 / 0.2);
+    --glass-bar: rgb(249 251 254 / 0.82);
+    --shadow-bar: 0 1px 0 rgb(21 75 221 / 0.12), 0 6px 15px -11px rgb(0 0 0 / 0.16);
+    --shadow-article: 0 2px 8px rgb(0 0 0 / 0.04);
+    color-scheme: light;
+  }
+  html[data-theme='dark'] {
+    --paper: #15171b;
+    --ink: #e4e5e7;
+    --muted: #a5acba;
+    --blue: #779dff;
+    --rule: #3a4050;
+    --paper-read: #13151a;
+    --surface: #1c1f27;
+    --surface-alt: #1a1d24;
+    --rule-soft: #303643;
+    --highlight: #26355c;
+    --toast-bg: #2a3550;
+    --toast-fg: #e2e8f5;
+    --tick-minor: #606b82;
+    --tick-major: #818da6;
+    --plot-gap: #232a3a;
+    --backdrop: rgb(5 7 12 / 0.6);
+    --glass-bar: rgb(19 21 26 / 0.82);
+    --shadow-bar: 0 1px 0 rgb(0 0 0 / 0.2), 0 6px 15px -11px rgb(0 0 0 / 0.4);
+    --shadow-article: 0 2px 8px rgb(0 0 0 / 0.18);
+    color-scheme: dark;
+  }
+}
+
+@media print {
+  html:root,
+  html:root[data-theme] {
+    color-scheme: light;
+    --paper: #fff;
+    --ink: #000;
+    --muted: #444;
+    --blue: #000;
+    --rule: #bbb;
+    --paper-read: #fff;
+    --surface: #fff;
+    --surface-alt: #fff;
+    --rule-soft: #ddd;
+    --highlight: transparent;
+    --plot-gap: #eee;
+  }
+}

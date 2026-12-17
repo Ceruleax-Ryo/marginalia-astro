@@ -1,0 +1,543 @@
+/* ─── Reading view ──────────────────────────────────────────── */
+body.read {
+  background: var(--paper-read);
+}
+.read > header,
+.read > footer {
+  display: none;
+}
+.read main {
+  width: min(784px, 100%);
+  margin: 0 auto;
+  padding: clamp(18px, 5vh, 70px) 0 0;
+}
+.readerbar,
+.readerbar > a,
+.toolsR,
+.running,
+.byline,
+.control,
+.neighbors,
+.folio,
+#uiNoteBox > div:first-child,
+.equation {
+  display: flex;
+  align-items: center;
+}
+.readerbar {
+  position: sticky;
+  top: 0;
+  height: 48px;
+  z-index: 4;
+  gap: 14px;
+  font:
+    12px var(--mono),
+    var(--sans);
+  background: var(--paper-read);
+  color: var(--muted);
+}
+.readerbar a,
+.readerbar button,
+#uiNoteBox button {
+  min-height: 40px;
+}
+.readerbar svg,
+#uiNoteBox svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vertical-align: middle;
+  stroke-linejoin: round;
+}
+.trail {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toolsR {
+  margin-left: 0;
+  gap: 1px;
+  flex-shrink: 0;
+}
+.toolsR button,
+#uiNoteBox #uiDismiss {
+  width: 38px;
+}
+.readerbar .open-rail[aria-expanded='true'],
+.blue,
+.copy,
+.print,
+#uiToNote {
+  color: var(--blue);
+}
+#uiSave[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+#uiScale {
+  position: fixed;
+  right: 24px;
+  top: 12vh;
+  height: 76vh;
+  width: 16px;
+  pointer-events: none;
+}
+.ticks {
+  height: 100%;
+  background:
+    repeating-linear-gradient(to bottom, var(--tick-minor) 0 1px, transparent 1px 2%) right top/7px
+      100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--tick-major) 0 1px, transparent 1px 10%);
+  border-bottom: 1px solid;
+}
+#uiPin {
+  white-space: nowrap;
+  width: max-content;
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 12px var(--mono);
+  color: var(--blue);
+  background: var(--paper-read);
+}
+#uiPin:after {
+  flex: none;
+  content: '';
+  height: 2px;
+  width: 20px;
+  background: currentColor;
+}
+#uiNotice {
+  position: fixed;
+  bottom: 6vh;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  padding: 10px 14px;
+  z-index: 6;
+  font: 14px var(--sans);
+  width: max-content;
+  max-width: 96%;
+}
+article {
+  background: var(--surface);
+  border: 1px solid var(--rule-soft);
+  box-shadow: var(--shadow-article);
+  --pad: 94px;
+  padding: 30px var(--pad) 36px;
+  --size: 16px;
+  scroll-margin: 60px;
+}
+.running,
+.folio {
+  justify-content: space-between;
+  color: var(--muted);
+  font: 11px/1.5 var(--mono);
+  letter-spacing: 0.065em;
+  margin-inline: calc(var(--pad) * -0.54);
+}
+.running i {
+  width: 14px;
+  height: 11px;
+}
+.running i,
+.mast h1:before {
+  display: inline-block;
+  vertical-align: -1px;
+  background: repeating-linear-gradient(110deg, var(--blue) 0px 2px, transparent 2px 4px);
+}
+.running span:first-child {
+  color: var(--blue);
+}
+.titleblock {
+  text-align: center;
+  margin: 61px 0 35px;
+}
+.byline {
+  justify-content: center;
+  gap: 13px;
+  color: var(--muted);
+  font:
+    12px var(--mono),
+    var(--sans);
+  letter-spacing: 0.055em;
+}
+.byline span {
+  color: var(--rule);
+}
+.titleblock h1 {
+  font-size: clamp(28px, 4.3vw, 37px);
+  font-weight: 580;
+  line-height: 1.45;
+  letter-spacing: 0.045em;
+  margin: 20px 0 14px;
+  text-wrap: balance;
+}
+.titleblock p {
+  font-size: max(15px, calc(var(--size) - 1px));
+  line-height: 1.85;
+  color: var(--muted);
+  max-width: 33em;
+  margin: auto;
+  text-wrap: balance;
+}
+.divider {
+  margin: 32px auto 0;
+  width: 45px;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--muted) 0 4px, transparent 4px 7px);
+}
+.part {
+  scroll-margin-top: 78px;
+}
+.part {
+  margin-top: 45px;
+}
+.part h2 {
+  font-size: calc(var(--size) + 3px);
+  line-height: 1.65;
+  margin-bottom: 18px;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+  text-wrap: balance;
+}
+.part h2::before {
+  font: 14px var(--mono);
+  color: var(--blue);
+  margin-right: 16px;
+}
+.part p {
+  font-size: var(--size);
+  line-height: 2.02;
+  text-align: justify;
+  text-wrap: pretty;
+  margin: 0 0 19px;
+  line-break: strict;
+}
+.specimen {
+  padding: 0;
+  margin: 0 auto 38px;
+  text-align: center;
+  max-width: 545px;
+  color: var(--blue);
+}
+.spacing-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.spacing-plot text {
+  font: 7.9px var(--mono);
+  fill: currentColor;
+  stroke: none;
+}
+.spacing-plot .character {
+  font: 500 30px var(--song);
+  fill: var(--ink);
+}
+figcaption,
+.part table caption {
+  font: 13px/1.6 var(--sans);
+  color: var(--muted);
+}
+figcaption b {
+  color: var(--blue);
+  font-weight: 600;
+}
+.control {
+  color: var(--muted);
+  font:
+    12px var(--mono),
+    var(--sans);
+  gap: 15px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.control output {
+  min-width: 3.3em;
+  color: var(--blue);
+  text-align: left;
+}
+.control input {
+  width: min(180px, 46%);
+  flex: none;
+  padding: 0;
+  cursor: ew-resize;
+  height: 30px;
+  accent-color: var(--blue);
+}
+.control input:focus-visible {
+  outline: 2px solid var(--blue) !important;
+}
+.equation {
+  margin: 24px 0;
+  justify-content: space-between;
+  font:
+    22px/1.6 'Times New Roman',
+    serif;
+}
+.equation span {
+  margin: auto;
+}
+.equation small {
+  font: 13px var(--mono);
+}
+.part table {
+  border-collapse: collapse;
+  margin: 30px auto;
+  width: 100%;
+  font: 14px var(--mono);
+  text-align: center;
+  border-block: 1px solid;
+}
+.part table caption {
+  padding-bottom: 12px;
+}
+.part table th,
+.part table td {
+  padding: 10px 2px;
+}
+.part table th {
+  font: 500 14px var(--song);
+  border-bottom: 1px solid var(--rule);
+}
+.part table td:last-child {
+  color: var(--blue);
+}
+.part:focus,
+article:focus {
+  outline: none;
+}
+.end {
+  font: 12px var(--mono);
+  text-align: center;
+  color: var(--muted);
+  margin: 46px 0;
+}
+.folio,
+.neighbors,
+#uiNoteBox > div:first-child {
+  justify-content: space-between;
+}
+.folio {
+  margin-top: 39px;
+}
+.folio button {
+  font-size: 12px;
+}
+.neighbors {
+  padding: 24px 0 65px;
+  gap: 26px;
+  font-size: 14px;
+}
+.neighbors a:last-child {
+  text-align: right;
+}
+#uiNoteBox {
+  max-width: 440px;
+  padding: 13px 20px 9px;
+}
+#uiNoteBox > div:first-child {
+  font: 500 14px var(--sans);
+  color: var(--blue);
+  border-bottom: 1px solid var(--rule);
+}
+#uiNoteBox p {
+  padding-top: 15px;
+  font-size: 16px;
+  line-height: 1.95;
+}
+#uiToNote {
+  font: 13px var(--sans);
+}
+@media (max-width: 980px) {
+  #uiScale {
+    display: none;
+  }
+  #uiBarline {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    background: var(--blue);
+    height: 2px;
+  }
+}
+@media (max-width: 835px) {
+  .readerbar,
+  .neighbors {
+    padding-inline: 4vw;
+  }
+  .read main {
+    padding-top: 0;
+  }
+  article {
+    border: 0;
+    padding-inline: var(--pad);
+    --pad: max(7vw, calc((100% - 594px) / 2));
+  }
+  .running,
+  .folio {
+    margin-inline: -3vw;
+  }
+  .readerbar {
+    height: 50px;
+  }
+  .readerbar button,
+  .readerbar a {
+    min-height: 43px;
+  }
+  .toolsR button {
+    width: 43px;
+  }
+}
+@media (max-width: 600px) {
+  body.read {
+    background: var(--surface);
+  }
+  .read .readerbar {
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--rule-soft);
+    gap: 9px;
+    padding-right: 1vw;
+  }
+  .running,
+  .folio {
+    margin-inline: 0;
+    font-size: 10.5px;
+    letter-spacing: 0.025em;
+  }
+  article {
+    --pad: clamp(16px, 5.6vw, 30px);
+    padding-top: 22px;
+  }
+  .titleblock {
+    margin: 42px auto 25px;
+  }
+  .titleblock h1 {
+    letter-spacing: 0.015em;
+    font-size: clamp(23px, 6.9vw, 32px);
+    margin: 16px 0 12px;
+  }
+  .titleblock p {
+    text-wrap: balance;
+    font-size: max(14px, calc(var(--size) - 1px));
+  }
+  .byline {
+    font-size: 11.5px;
+  }
+  .divider {
+    margin-top: 24px;
+  }
+  .specimen {
+    margin: 0 auto 24px;
+  }
+  .spacing-plot text {
+    font-size: 11.6px;
+  }
+  .control {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .part {
+    margin-top: 30px;
+  }
+  .part p {
+    line-height: 1.94;
+  }
+  .part table th,
+  .part table td {
+    font-size: 13px;
+  }
+  .equation {
+    font-size: 19px;
+  }
+  .neighbors {
+    font-size: 13px;
+    padding-bottom: 50px;
+  }
+  .tools h2 {
+    gap: 9px;
+  }
+  .mast {
+    padding: 34px 0 30px;
+  }
+  .mast h1 {
+    gap: 13px;
+  }
+  .mast h1 {
+    font-size: 30px;
+  }
+  .mast h1:before {
+    height: 22px;
+    width: 20px;
+  }
+}
+@media (max-width: 360px) {
+  .tools h2 {
+    font-size: 15px;
+  }
+  .tools span {
+    font-size: 10px;
+  }
+  .mast p {
+    font-size: 13px;
+  }
+  .readerbar {
+    font-size: 11px;
+  }
+  .toolsR button {
+    width: 40px;
+  }
+  .titleblock h1 {
+    font-size: 23px;
+  }
+  .part table th,
+  .part table td {
+    font-size: 12px;
+  }
+}
+
+.control label {
+  display: contents;
+}
+.control input {
+  appearance: none;
+  background: linear-gradient(var(--rule), var(--rule)) center/100% 2px no-repeat;
+  border-radius: 0;
+}
+.control input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--blue);
+  height: 13px;
+  width: 13px;
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--blue);
+  border-radius: 50%;
+}
+.control input::-moz-range-thumb {
+  background: var(--blue);
+  height: 11px;
+  width: 11px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--blue);
+}
+@media (forced-colors: active) {
+  .filter-mark {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+  .control input {
+    appearance: auto;
+  }
+}
+.folio button,
+#uiNoteBox button {
+  font-family: var(--sans);
+}

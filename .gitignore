@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+/src/content/local/
+/marginalia-astro.zip
+/marginalia-astro-optimized.zip
+*.log
+.DS_Store
+Thumbs.db
