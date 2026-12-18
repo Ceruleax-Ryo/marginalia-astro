@@ -4,14 +4,14 @@ An Astro journal template for long-form essays, reading notes, and interactive f
 
 [Live demo](https://ceruleax-ryo.github.io/marginalia-astro/) · [Use this template](https://github.com/Ceruleax-Ryo/marginalia-astro/generate) · [Writing guide](docs/writing.md) · [Deployment](docs/deployment.md)
 
-<a href="https://ceruleax-ryo.github.io/marginalia-astro/en/margin/">
+<a href="https://ceruleax-ryo.github.io/marginalia-astro/contents/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/margin-dark.png">
-    <img src="docs/images/margin-light.png" alt="A pencil in the margin, with the chapter sidebar open on the left and a reading progress scale on the right." width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/reader-dark.png">
+    <img src="docs/images/reader-light.png" alt="Marginalia’s article reader with the chapter sidebar open on the left and a reading progress scale on the right." width="100%">
   </picture>
 </a>
 
-Read [*A pencil in the margin*](https://ceruleax-ryo.github.io/marginalia-astro/en/margin/) or try the interactive diagram in [*The space between letters*](https://ceruleax-ryo.github.io/marginalia-astro/en/spacing/). The [MDX source](src/content/posts/en/spacing.mdx) shows how to place a working example between two paragraphs.
+Read [*The last line on the page*](https://ceruleax-ryo.github.io/marginalia-astro/en/last-line/) or [*A pencil in the margin*](https://ceruleax-ryo.github.io/marginalia-astro/en/margin/).
 
 ## Reading in Marginalia
 
@@ -45,6 +45,8 @@ I can tell which books I borrowed from my father by the way the corners fold.
 ```
 
 Second-level headings become chapter links. The [writing guide](docs/writing.md) covers footnotes, translations, and drafts.
+
+For an interactive figure, try the slider in [*The space between letters*](https://ceruleax-ryo.github.io/marginalia-astro/en/spacing/). The [MDX source](src/content/posts/en/spacing.mdx) shows how to place a working example between two paragraphs.
 
 ## Publish
 
