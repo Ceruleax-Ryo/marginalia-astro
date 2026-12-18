@@ -44,8 +44,34 @@ test('each MDX slider updates only its own diagram', async ({ page }) => {
   await expect(page.locator('figure output')).toHaveText(['2 px', '3 px'])
 })
 
+test('the cover respects reduced motion and remembers a manual pause', async ({ page }) => {
+  await page.goto('./')
+  const field = page.getByRole('img', { name: /magnetic field lines/ })
+  await expect(field).toBeVisible()
+  const pulse = field.locator('.pulse').first()
+  await expect(pulse).toHaveCSS('animation-play-state', 'paused')
+  await page.getByRole('button', { name: 'Play animation' }).click()
+  await expect(pulse).toHaveCSS('animation-play-state', 'running')
+  const offset = () => pulse.evaluate((node) => globalThis.getComputedStyle(node).strokeDashoffset)
+  const start = await offset()
+  await expect.poll(offset).not.toBe(start)
+  await page.getByRole('button', { name: 'Pause animation' }).click()
+  await expect(pulse).toHaveCSS('animation-play-state', 'paused')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Play animation' })).toBeVisible()
+  await expect(pulse).toHaveCSS('animation-play-state', 'paused')
+})
+
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+  test('the cover renders a static field without playback controls', async ({ page }) => {
+    await page.goto('./')
+    const field = page.getByRole('img', { name: /magnetic field lines/ })
+    await expect(field).toBeVisible()
+    await expect(field.locator('.pulse').first()).toHaveCSS('animation-play-state', 'paused')
+    await expect(page.locator('figcaption button')).toBeHidden()
+  })
   test('mobile chapter links navigate to the correct headings', async ({ page }) => {
     await page.goto('en/headings/')
     await page.locator('details').getByText('On this page', { exact: true }).click()
@@ -58,7 +84,7 @@ test.describe('without scripts', () => {
 test.describe('English defaults', () => {
   test.use({ locale: 'zh-CN' })
   test('language changes are explicit and persist across pages', async ({ page }) => {
-    await page.goto('./?fig=3')
+    await page.goto('./')
     const html = page.locator('html')
     const picker = page.locator('.language-trigger')
     await expect(html).toHaveAttribute('lang', 'en')

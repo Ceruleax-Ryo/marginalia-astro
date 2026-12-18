@@ -1,7 +1,7 @@
 ---
 import * as zh from '../locales/zh.mjs'
 import Site from '../layouts/Site.astro'
-import Plates from '../components/Plates.astro'
+import Dipole from '../components/Dipole.astro'
 import { published, link, english } from '../posts'
 import { site, url, day } from '../site'
 import '../styles/cover.css'
@@ -9,7 +9,7 @@ const recent = (await published()).slice(0, 3)
 ---
 
 <Site title={site.name} cover>
-  <Plates />
+  <Dipole />
   <div class="journal">
     <p class="welcome" data-zh={site.subtitle}>
       {site.subtitleEn}

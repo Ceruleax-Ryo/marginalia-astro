@@ -1,0 +1,131 @@
+---
+import { fieldLine, inclination, radius } from '../dipole'
+import * as zh from '../locales/zh.mjs'
+
+const count = 26
+const shell = Array.from({ length: count }, (_, i) => {
+  const angle = ((i + 0.5) * Math.PI) / count - Math.PI / 2
+  return fieldLine(285, angle)
+})
+const section = Array.from({ length: 14 }, (_, i) => fieldLine(85 + i * 15, 0))
+const latitudes = Array.from({ length: 43 }, (_, i) => {
+  const angle = ((i - 21) * Math.PI) / 44
+  const x = radius * Math.cos(angle)
+  const y = radius * Math.sin(angle) * Math.cos(inclination)
+  return `M${-x} ${y}a${x} ${x * Math.sin(inclination)} 0 0 0 ${2 * x} 0`
+})
+---
+
+<figure class="dipole">
+  <svg
+    class="field"
+    viewBox="-310 -210 620 420"
+    role="img"
+    aria-label="A tilted sphere surrounded by magnetic field lines. Dots trace the field from north to south."
+    data-label-zh={zh.dipole}
+    stroke="currentColor"
+    stroke-linecap="round"
+    fill="none"
+  >
+    <defs>
+      <radialGradient id="globe" cx="28%" cy="20%" r="82%">
+        <stop stop-color="var(--paper)" />
+        <stop offset=".35" stop-color="var(--plot-gap)" />
+        <stop offset=".9" stop-color="currentColor" />
+        <stop offset="1" stop-color="var(--pole)" />
+      </radialGradient>
+      {shell.map((d, i) => (
+        <path id={'line-' + i} d={d} pathLength="1000" />
+      ))}
+      <path id="section" d={section.join('')} />
+    </defs>
+    <g transform="rotate(18)">
+      {[-1, 1].map((side) => (
+        <g transform={'scale(' + side + ' 1)'}>
+          {shell.map((_, i) => (
+            <use href={'#line-' + i} opacity={i < count / 2 ? 0.26 : 0.72} />
+          ))}
+          <use href="#section" opacity=".8" />
+          {shell.map((_, i) => {
+            const period = 5 + 1.5 * Math.cos((i * Math.PI) / count)
+            // A golden-ratio phase shift spreads the dots across neighboring paths.
+            const delay = -period * ((i * 0.618 + side * 0.14 + 1) % 1)
+            return (
+              <g
+                class="pulse"
+                style={`animation-duration:${period.toFixed(3)}s;animation-delay:${delay.toFixed(3)}s`}
+                opacity={i < count / 2 ? 0.56 : 1}
+              >
+                <use href={'#line-' + i} stroke-dasharray="0 1000" stroke-width="5" />
+                <use href={'#line-' + i} stroke-dasharray="0 981 19 0" stroke-width="2" />
+              </g>
+            )
+          })}
+        </g>
+      ))}
+      <path d="M0 -165V165" stroke-dasharray="3 5" />
+      <g stroke="none" fill="currentColor" text-anchor="middle">
+        <text y="-174">N</text>
+        <text y="187">S</text>
+      </g>
+      <circle r={radius} fill="url(#globe)" stroke-width="1.5" />
+      <path d={latitudes.join('')} stroke="var(--paper)" opacity=".7" stroke-width=".85" />
+      <path d={latitudes[21]} stroke="var(--paper)" stroke-width="1.65" />
+    </g>
+  </svg>
+  <figcaption>
+    <span lang="en">
+      Fig. 01 <i>Magnetic dipole</i>
+    </span>
+    <button class="motion" hidden aria-label="Play animation">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="currentColor">
+        <path class="pause" d="M4 3h2v10H4zm6 0h2v10h-2z" />
+        <path class="play" d="M4 2.5 13 8l-9 5.5Z" />
+      </svg>
+    </button>
+  </figcaption>
+</figure>
+<script>
+  import * as zh from '../locales/zh.mjs'
+  import { en } from '../scripts/language'
+
+  const figure = document.querySelector<HTMLElement>('.dipole')!
+  const toggle = figure.querySelector<HTMLButtonElement>('.motion')!
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const pauseKey = 'marginalia:motion:' + location.pathname
+  function shouldPause() {
+    try {
+      return reduced.matches || sessionStorage.getItem(pauseKey) === 'paused'
+    } catch {
+      return reduced.matches
+    }
+  }
+  let paused = shouldPause()
+  let visible = false
+  function update() {
+    figure.toggleAttribute('data-playing', visible && !paused && !document.hidden)
+    toggle.classList.toggle('paused', paused)
+    toggle.title = paused ? (en ? 'Play animation' : zh.play) : en ? 'Pause animation' : zh.pause
+    toggle.setAttribute('aria-label', toggle.title)
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    update()
+  }).observe(figure)
+  window.addEventListener('ui-change', update)
+  document.addEventListener('visibilitychange', update)
+  reduced.addEventListener('change', () => {
+    paused = shouldPause()
+    update()
+  })
+  toggle.addEventListener('click', () => {
+    paused = !paused
+    try {
+      if (paused) sessionStorage.setItem(pauseKey, 'paused')
+      else sessionStorage.removeItem(pauseKey)
+    } catch {}
+    update()
+  })
+  update()
+  toggle.hidden = false
+</script>

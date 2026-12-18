@@ -265,7 +265,7 @@ html:has(dialog[open]) {
   .readerbar button,
   header button,
   .recent,
-  .plate-actions button,
+  .dipole .motion,
   .entry,
   .views button {
     transition:
@@ -273,8 +273,7 @@ html:has(dialog[open]) {
       color 0.16s,
       box-shadow 0.2s;
   }
-  .recent::after,
-  .plate-actions .next svg {
+  .recent::after {
     transition:
       transform 0.2s ease-out,
       opacity 0.2s;
@@ -282,9 +281,6 @@ html:has(dialog[open]) {
   .recent:hover::after {
     opacity: 0.55;
     transform: scaleX(0.96);
-  }
-  .plate-actions .next:hover svg {
-    transform: translateX(2px);
   }
   .entry .arrow,
   .toolsR svg {

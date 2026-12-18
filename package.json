@@ -2,7 +2,7 @@
   "name": "marginalia-astro",
   "version": "0.1.0",
   "private": true,
-  "description": "A typography-first Astro journal with animated illustrations and full-text search.",
+  "description": "An Astro journal template for long-form essays, reading notes, and interactive figures.",
   "author": "Ceruleax Ryo",
   "license": "MIT",
   "keywords": [

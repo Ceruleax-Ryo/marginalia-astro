@@ -19,7 +19,9 @@ Edit [`src/site.ts`](../src/site.ts) or copy [`.env.example`](../.env.example) t
 
 ## Visual details
 
-The [cover component](../src/components/Plates.astro) pairs each drawing with a caption. Append `?fig=3` to the home page URL to preview the gradient descent illustration or `?fig=5` for rotary embedding. The controls let readers pause or advance the drawing. Animations start paused when reduced motion is enabled.
+The [cover](../src/components/Dipole.astro) shows a magnetic dipole. At build time, [the projection](../src/dipole.ts) turns field lines of the form `r = L sin² θ` into SVG paths. Dots indicate the direction of the field. Their speed is illustrative.
+
+Readers can pause the animation for the rest of the tab session. It starts paused when the reader prefers reduced motion. Without JavaScript, the same drawing appears as a still.
 
 Edit [theme colors](../src/styles/theme.css), [cover layout](../src/styles/cover.css), and [reading styles](../src/styles/reading.css) independently.
 

@@ -1,30 +1,34 @@
 # Marginalia
 
-An Astro journal for essays, reading notes, and small experiments in code.
+An Astro journal template for long-form essays, reading notes, and interactive figures.
 
-[Live demo](https://ceruleax-ryo.github.io/marginalia-astro/) · [Use this template](https://github.com/Ceruleax-Ryo/marginalia-astro/generate) · [Writing guide](docs/writing.md) · [Configuration and deployment](docs/deployment.md) · [Contributing](CONTRIBUTING.md)
+[Live demo](https://ceruleax-ryo.github.io/marginalia-astro/) · [Use this template](https://github.com/Ceruleax-Ryo/marginalia-astro/generate) · [Writing guide](docs/writing.md) · [Deployment](docs/deployment.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.png">
-  <img src="docs/images/cover-light.png" alt="The Marginalia home page, with a gradient descent illustration above the three most recent essays." width="100%">
-</picture>
+<a href="https://ceruleax-ryo.github.io/marginalia-astro/en/spacing/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/article-dark.png">
+    <img src="docs/images/article-light.png" alt="The space between letters, with a chapter list, a reading progress scale, and an interactive letter-spacing diagram." width="100%">
+  </picture>
+</a>
 
-Each visit opens on one of six animated illustrations. Open an essay and the illustration gives way to a reading column, a chapter list, and a progress marker. Open a footnote without losing your place. Press `/` to search the entire journal.
+In [*The space between letters*](https://ceruleax-ryo.github.io/marginalia-astro/en/spacing/), increase the spacing by one pixel. The first letter stays put. The last moves five pixels. The [MDX source](src/content/posts/en/spacing.mdx) shows how to place a working example between two paragraphs.
 
-Marginalia builds to static HTML. Fonts are served locally, search runs in the browser, and bookmarks stay on the reader’s device.
+## Reading in Marginalia
+
+Chapter links sit in the margin on wide screens and fold into a drawer on phones. Readers can open a footnote in place, adjust the type size, or press `/` to search across essays. Bookmarks stay on the device.
+
+Astro builds each post to static HTML. Fonts ship with the site, search runs in the browser, and the text, chapter links, and footnotes work without JavaScript.
 
 ## Start a journal
 
-Create a repository from the template and clone it. With Node.js 24.16 or a later 24.x release and npm installed, run the following in the project directory.
+[Create a repository](https://github.com/Ceruleax-Ryo/marginalia-astro/generate), clone it, and open the project directory. Use Node.js 24.16 or a later 24.x release with npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the address printed by Astro. Edit [`src/site.ts`](src/site.ts) to set your journal title, byline, and introduction. The [four sample posts](src/content/posts/en) can be edited or removed.
-
-## Write your first post
+Open the address printed by Astro. Set your title, byline, and introduction in [`src/site.ts`](src/site.ts). Replace the [four sample posts](src/content/posts/en) whenever you're ready.
 
 Save this as `src/content/posts/en/first-note.md`.
 
@@ -40,7 +44,7 @@ title: The folded corner
 I can tell which books I borrowed from my father by the way the corners fold.
 ```
 
-Second-level headings become chapter links. See [The last line on the page](src/content/posts/en/last-line.md) for footnotes or [The space between letters](src/content/posts/en/spacing.mdx) for an interactive MDX figure.
+Second-level headings become chapter links. The [writing guide](docs/writing.md) covers footnotes, translations, and drafts.
 
 ## Publish
 
@@ -50,7 +54,15 @@ npm run verify
 npm run preview
 ```
 
-Deploy the contents of `dist/` to a static host. For a site under a project path, set `BASE_PATH` before building. The [deployment guide](docs/deployment.md) covers canonical URLs, GitHub Pages, and 1Panel.
+Serve the contents of `dist/` on any static host. To publish a copy on GitHub Pages, [enable the workflow for your repository](docs/deployment.md#github-pages-project-site). The [deployment guide](docs/deployment.md) also covers custom domains and 1Panel.
+
+## Design notes
+
+Marginalia’s design is a tribute to Dan Hollick’s [*Making Software*](https://makingsoftware.com/). You can see its influence in the numbered sections, the fine blue rules, and the way a diagram can carry part of an explanation.
+
+The [cover illustration](src/components/Dipole.astro) traces the field of a magnetic dipole. A [short projection function](src/dipole.ts) turns the field equation into curves, and CSS moves a dot along each one.
+
+See [Contributing](CONTRIBUTING.md) for local checks and browser tests.
 
 ## License
 
