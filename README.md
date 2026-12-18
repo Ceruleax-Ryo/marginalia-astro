@@ -4,11 +4,12 @@ An Astro journal template for long-form essays, reading notes, and interactive f
 
 [Live demo](https://ceruleax-ryo.github.io/marginalia-astro/) · [Use this template](https://github.com/Ceruleax-Ryo/marginalia-astro/generate) · [Writing guide](docs/writing.md) · [Deployment](docs/deployment.md)
 
-<a href="https://ceruleax-ryo.github.io/marginalia-astro/contents/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/reader-dark.png">
-    <img src="docs/images/reader-light.png" alt="Marginalia’s article reader with the chapter sidebar open on the left and a reading progress scale on the right." width="100%">
-  </picture>
+<a href="https://ceruleax-ryo.github.io/marginalia-astro/">
+  <img
+    src="docs/images/theme-cover.png"
+    alt="The Marginalia journal template: a serif masthead and feature list beside layered screenshots of the light and dark reader and the search dialog, with a magnetic dipole figure."
+    width="100%"
+  >
 </a>
 
 Read [*The last line on the page*](https://ceruleax-ryo.github.io/marginalia-astro/en/last-line/) or [*A pencil in the margin*](https://ceruleax-ryo.github.io/marginalia-astro/en/margin/).
