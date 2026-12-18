@@ -48,9 +48,52 @@ test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
   test('mobile chapter links navigate to the correct headings', async ({ page }) => {
     await page.goto('en/headings/')
-    await page.getByText('On this page', { exact: true }).click()
+    await page.locator('details').getByText('On this page', { exact: true }).click()
     await page.getByRole('link', { name: 'Results', exact: true }).click()
     await expect(page).toHaveURL(/#results$/)
     await expect(page.locator('h2#results')).toBeInViewport()
+  })
+})
+
+test.describe('English defaults', () => {
+  test.use({ locale: 'zh-CN' })
+  test('language changes are explicit and persist across pages', async ({ page }) => {
+    await page.goto('./?fig=3')
+    const html = page.locator('html')
+    const picker = page.locator('.language-trigger')
+    await expect(html).toHaveAttribute('lang', 'en')
+    await expect(page.getByRole('link', { name: 'Contents', exact: true })).toBeVisible()
+    await picker.click()
+    await page.getByRole('button', { name: 'Chinese', exact: true }).click()
+    await expect(html).toHaveAttribute('lang', 'zh-CN')
+    await expect(page.locator('nav a').first()).not.toHaveText('Home')
+    await page.goto('contents/')
+    await expect(html).toHaveAttribute('lang', 'zh-CN')
+    await picker.click()
+    await page
+      .locator('#uiLanguageList')
+      .getByRole('button', { name: 'English', exact: true })
+      .click()
+    await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
+    await page.reload()
+    await expect(html).toHaveAttribute('lang', 'en')
+    await picker.click()
+    await page.locator('[data-language="auto"]').click()
+    await page.reload()
+    await expect(html).toHaveAttribute('lang', 'zh-CN')
+  })
+  test('static pages render in English before scripts run', async ({ request }) => {
+    for (const [path, title] of [
+      ['contents/', 'Contents'],
+      ['archive/', 'Archive'],
+      ['saved/', 'Saved'],
+      ['about/', 'About'],
+    ]) {
+      const response = await request.get(path)
+      expect(response.ok()).toBeTruthy()
+      const markup = await response.text()
+      expect(markup).toContain('<html lang="en"')
+      expect(markup).toContain('>' + title + ' · ')
+    }
   })
 })

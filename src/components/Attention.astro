@@ -1,11 +1,11 @@
 ---
-const sentence = Array.from('猫跳上窗台，它睡着了')
+const sentence = 'The cat sat by a lamp it liked at night'.split(' ')
 const focus = 6
-const strongest = [0, 0, 1, 2, 3, 4, 0, 6, 7, 8]
+const strongest = [0, 0, 1, 2, 3, 4, 1, 6, 7, 8]
 const x = (n: number) => n * 50 + 25
 ---
 
-<figure class="attention" aria-label="因果自注意力示意">
+<figure class="attention" aria-label="Causal self-attention">
   <div class="plot">
     <svg viewBox="0 0 500 154" aria-hidden="true">
       {sentence.map((_, i) => (
@@ -26,14 +26,14 @@ const x = (n: number) => n * 50 + 25
         <circle cx={x(i)} cy="151" r="3" fill="currentColor" />
       ))}
     </svg>
-    <div class="glyphs" role="group" aria-label="选择当前位置">
+    <div class="glyphs" role="group" aria-label="Select a word">
       {sentence.map((c, i) => (
         <button
           type="button"
           aria-pressed={i === focus}
           data-focus={strongest[i]}
           class:list={{ key: i === strongest[focus] }}
-          aria-label={`第 ${i + 1} 位，${c}`}
+          aria-label={`Word ${i + 1}, ${c}`}
         >
           {c}
         </button>
@@ -46,7 +46,7 @@ const x = (n: number) => n * 50 + 25
     </div>
   </div>
   <figcaption>
-    <span>FIG. 01</span> 自注意力 · 示例权重 <span class="js hint">点字切换位置</span>
+    <span>FIG. 01</span> Attention weights <span class="js hint">Select a word</span>
   </figcaption>
   <span class="sr" role="status"></span>
 </figure>
@@ -64,8 +64,8 @@ const x = (n: number) => n * 50 + 25
       })
       status.textContent =
         index === 0
-          ? '第一个字没有前文。'
-          : `示例中，「${key.textContent}」对前文「${keys[target].textContent}」的权重最大。`
+          ? 'The first word has no preceding context.'
+          : `“${key.textContent}” pays the most attention to “${keys[target].textContent}”.`
     }),
   )
 </script>
@@ -88,11 +88,12 @@ const x = (n: number) => n * 50 + 25
     justify-items: center;
   }
   .glyphs button {
-    width: 88%;
+    padding: 0;
+    width: 94%;
     aspect-ratio: 1;
     min-height: 34px;
     line-height: 1;
-    font-size: clamp(16px, 1.75vw, 22px);
+    font-size: clamp(10px, 2.4vw, 15px);
     background: var(--paper);
     border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
   }

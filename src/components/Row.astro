@@ -22,8 +22,8 @@ const p = post.data
   <div class="info">
     <h3>{p.title}</h3>
     <span class="category">
-      <span lang="zh-CN" data-en={categoryEnglish(p.category)}>
-        {categoryKey(p.category)}
+      <span lang="en" data-zh={categoryKey(p.category)}>
+        {categoryEnglish(p.category)}
       </span>{' '}
       <PostLanguage post={post} />
     </span>

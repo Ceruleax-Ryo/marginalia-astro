@@ -1,3 +1,4 @@
+import * as zh from '../locales/zh.mjs'
 import { en } from './language'
 import { motion } from './motion'
 const key = 'marginalia:theme'
@@ -25,10 +26,10 @@ function applyTheme() {
   if (meta) meta.content = dark ? '#15171b' : '#fafaf9'
   const labels = en
     ? { system: 'System', light: 'Light', dark: 'Dark' }
-    : { system: '跟随系统', light: '浅色', dark: '深色' }
+    : { system: zh.system, light: zh.light, dark: zh.dark }
   const label = en
     ? 'Theme: ' + labels[mode] + '. Switch to ' + labels[next[mode]]
-    : '主题：' + labels[mode] + '，切换到' + labels[next[mode]]
+    : zh.themePrefix + labels[mode] + zh.switchTo + labels[next[mode]]
   if (header) {
     header.title = label
     header.setAttribute('aria-label', label)

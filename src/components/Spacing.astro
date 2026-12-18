@@ -1,17 +1,18 @@
 ---
+import * as zh from '../locales/zh.mjs'
 import { diagram } from '../diagram'
 ---
 
 <figure class="specimen" data-spacing>
   <div class="spacing-plot" set:html={diagram(2)} />
   <figcaption>
-    <b>图 1</b>　六个字框与五处空隙（等比示意）
+    <b>Fig. 1</b> Six letters and five gaps, drawn to scale.
   </figcaption>
   <div class="control">
     <label>
       <span>
-        <span data-en="Spacing" lang="zh-CN">
-          字距
+        <span data-zh={zh.spacing} lang="en">
+          Spacing
         </span>{' '}
         <i>s</i>
       </span>
@@ -21,6 +22,7 @@ import { diagram } from '../diagram'
   </div>
 </figure>
 <script>
+  import * as zh from '../locales/zh.mjs'
   import { en } from '../scripts/language'
   import { diagram } from '../diagram'
   for (const figure of document.querySelectorAll<HTMLElement>('[data-spacing]')) {
@@ -33,7 +35,7 @@ import { diagram } from '../diagram'
         'aria-valuetext',
         en
           ? s + ' px, line width ' + (192 + 5 * s) + ' px'
-          : s + ' 像素，行宽 ' + (192 + 5 * s) + ' 像素',
+          : s + zh.lineWidth + (192 + 5 * s) + zh.pixels,
       )
     }
     window.addEventListener('ui-change', update)

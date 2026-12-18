@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { editions, preference, resolveLanguage } from './src/languages.ts'
+import { editions, preference, resolveLanguage } from '../../src/languages.ts'
 
 test('browser primary language and fallback are independent from post language', () => {
   for (const lang of ['zh', 'zh-CN', 'zh-Hant-TW', 'ZH-hk']) {
@@ -15,14 +15,14 @@ test('browser primary language and fallback are independent from post language',
   assert.equal(preference('invalid'), 'auto')
 })
 
-const zh = { id: 'zh/one', data: { title: '一' } }
+const zh = { id: 'zh/one', data: { title: 'Original' } }
 const en = { id: 'en/first', data: { title: 'One', translationOf: zh.id } }
 
 test('explicit translations link both ways while independent posts stay independent', () => {
   const pairs = editions([en, zh, { id: 'en/one', data: { title: 'Another one' } }])
   assert.equal(pairs.size, 2)
   assert.deepEqual(pairs.get(zh.id), { id: en.id, title: 'One', original: false })
-  assert.deepEqual(pairs.get(en.id), { id: zh.id, title: '一', original: true })
+  assert.deepEqual(pairs.get(en.id), { id: zh.id, title: 'Original', original: true })
 })
 
 test('draft translations and draft originals never expose links', () => {

@@ -1,4 +1,5 @@
 ---
+import * as zh from '../locales/zh.mjs'
 import { english, type Post } from '../posts'
 interface Props {
   post: Post
@@ -6,10 +7,10 @@ interface Props {
 const { post } = Astro.props
 const en = english(post)
 const code = post.edition ? 'ZH & EN' : en ? 'EN' : 'ZH'
-const zhLabel = post.edition ? '中英双语' : en ? '仅英文' : '仅中文'
+const zhLabel = post.edition ? zh.bothLanguages : en ? zh.englishOnly : zh.chineseOnly
 const enLabel = post.edition ? 'Chinese and English' : en ? 'English only' : 'Chinese only'
 ---
 
-<abbr class="post-language" title={zhLabel} aria-label={zhLabel} data-label-en={enLabel}>
+<abbr class="post-language" title={enLabel} aria-label={enLabel} data-label-zh={zhLabel}>
   {code}
 </abbr>

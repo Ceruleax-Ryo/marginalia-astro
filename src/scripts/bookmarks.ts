@@ -1,3 +1,4 @@
+import * as zh from '../locales/zh.mjs'
 import { motion } from './motion'
 import { en } from './language'
 
@@ -15,7 +16,13 @@ function sync() {
   if (save) {
     const active = saved.has(save.dataset.id!)
     save.setAttribute('aria-pressed', String(active))
-    save.title = active ? (en ? 'Remove bookmark' : '取消收藏') : en ? 'Bookmark' : '收藏文章'
+    save.title = active
+      ? en
+        ? 'Remove bookmark'
+        : zh.removeBookmark
+      : en
+        ? 'Bookmark'
+        : zh.bookmark
     save.setAttribute('aria-label', save.title)
   }
   if (shelf) {
@@ -60,14 +67,14 @@ save?.addEventListener('click', () => {
         detail: saved.has(id)
           ? en
             ? 'Bookmarked'
-            : '已加入本机收藏'
+            : zh.bookmarked
           : en
             ? 'Bookmark removed'
-            : '已移出收藏',
+            : zh.removed,
       }),
     )
   } catch {
-    window.alert(en ? 'Local storage unavailable' : '本机存储不可用，未能保存收藏')
+    window.alert(en ? 'Local storage unavailable' : zh.storageError)
   }
   sync()
 })

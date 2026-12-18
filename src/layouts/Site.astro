@@ -1,4 +1,5 @@
 ---
+import * as zh from '../locales/zh.mjs'
 import ThemeIcon from '../components/ThemeIcon.astro'
 import LanguagePicker from '../components/LanguagePicker.astro'
 import { site, url } from '../site'
@@ -25,18 +26,18 @@ interface Props {
 }
 const { title, en, reading, cover, description, canonical, alternate } = Astro.props
 const links = [
-  ['', '首页', 'Home'],
-  ['contents/', '目录', 'Contents'],
-  ['archive/', '归档', 'Archive'],
-  ['saved/', '收藏', 'Saved'],
-  ['about/', '关于', 'About'],
+  ['', zh.home, 'Home'],
+  ['contents/', zh.contents, 'Contents'],
+  ['archive/', zh.archive, 'Archive'],
+  ['saved/', zh.saved, 'Saved'],
+  ['about/', zh.about, 'About'],
 ]
-const search = '搜索文章'
-const titleEn = links.find(([path]) => Astro.url.pathname === url(path))?.[2] ?? title
+const search = 'Search articles'
+const titleZh = links.find(([path]) => Astro.url.pathname === url(path))?.[1] ?? title
 ---
 
 <!doctype html>
-<html lang={en ? 'en' : 'zh-CN'}>
+<html lang={reading && !en ? 'zh-CN' : 'en'} data-ui="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,9 +55,9 @@ const titleEn = links.find(([path]) => Astro.url.pathname === url(path))?.[2] ??
     </script>
     <title
       lang={reading ? (en ? 'en' : 'zh-CN') : undefined}
-      data-en={!reading && !cover ? titleEn + ' · ' + site.name : undefined}
+      data-zh={!reading && !cover ? titleZh + ' · ' + site.name : undefined}
     >{cover ? site.name : title + ' · ' + site.name}</title>
-    <meta name="description" content={description || (en ? title : site.subtitle)} />
+    <meta name="description" content={description || (reading ? title : site.subtitleEn)} />
     {Astro.site && (
       <link rel="canonical" href={new URL(canonical || Astro.url.pathname, Astro.site)} />
     )}
@@ -101,27 +102,27 @@ const titleEn = links.find(([path]) => Astro.url.pathname === url(path))?.[2] ??
           <a
             class="name"
             href={url()}
-            data-label-en={site.name + ' · Home'}
-            aria-label={site.name + ' · 回到首页'}
+            data-label-zh={site.name + zh.backHome}
+            aria-label={site.name + ' · Home'}
             lang="en"
           >
             {site.name}
           </a>
         )}
-        <nav aria-label="主导航" data-label-en="Main navigation">
+        <nav aria-label="Main navigation" data-label-zh={zh.navigation}>
           {links.map(([path, label, labelEn]) => (
             <a
-              data-en={labelEn}
+              data-zh={label}
               aria-current={Astro.url.pathname === url(path) ? 'page' : undefined}
               href={url(path)}
             >
-              {label}
+              {labelEn}
             </a>
           ))}
         </nav>
         <div class="site-actions">
           <LanguagePicker />
-          <button id="uiSearch" aria-label={search} data-label-en="Search articles">
+          <button id="uiSearch" aria-label={search} data-label-zh={zh.searchArticles}>
             <svg
               width="20"
               height="20"
@@ -135,7 +136,7 @@ const titleEn = links.find(([path]) => Astro.url.pathname === url(path))?.[2] ??
             </svg>
             <kbd>/</kbd>
           </button>
-          <button id="uiTheme" class="js theme" aria-label="主题" title="主题">
+          <button id="uiTheme" class="js theme" aria-label="Theme" title="Theme">
             <ThemeIcon mode="system" />
             <ThemeIcon mode="light" />
             <ThemeIcon mode="dark" />
@@ -151,15 +152,15 @@ const titleEn = links.find(([path]) => Astro.url.pathname === url(path))?.[2] ??
         <span>
           © {new Date().getFullYear()}　{site.name}
         </span>
-        <a href="#uiTop" data-en="Back to top ↑">
-          回到顶部 ↑
+        <a href="#uiTop" data-zh={zh.backTop}>
+          Back to top ↑
         </a>
       </footer>
     )}
     <dialog
       id="uiFind"
       aria-label={search}
-      data-label-en="Search articles"
+      data-label-zh={zh.searchArticles}
       data-index={url('search.json')}
     >
       <div class="searchbar">
@@ -179,9 +180,9 @@ const titleEn = links.find(([path]) => Astro.url.pathname === url(path))?.[2] ??
           id="uiQuery"
           type="search"
           aria-label={search}
-          data-label-en="Search articles"
-          placeholder="搜索标题、正文或编号"
-          data-placeholder-en="Search title, text or number"
+          data-label-zh={zh.searchArticles}
+          placeholder="Search title, text or number"
+          data-placeholder-zh={zh.searchPlaceholder}
           autocomplete="off"
           spellcheck="false"
           aria-controls="uiResults"
@@ -189,12 +190,12 @@ const titleEn = links.find(([path]) => Astro.url.pathname === url(path))?.[2] ??
         />
         <button
           id="uiCloseSearch"
-          aria-label="关闭搜索"
-          title="关闭搜索"
-          data-label-en="Close search"
+          aria-label="Close search"
+          title="Close search"
+          data-label-zh={zh.closeSearch}
         >
           <kbd>Esc</kbd>
-          <span data-en="Cancel">取消</span>
+          <span data-zh={zh.cancel}>Cancel</span>
         </button>
       </div>
       <div class="search-summary" role="status">

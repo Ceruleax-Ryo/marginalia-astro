@@ -1,4 +1,5 @@
 ---
+import * as zh from '../locales/zh.mjs'
 import Digits from './Digits.astro'
 import Heads from './Heads.astro'
 import Convolution from './Convolution.astro'
@@ -10,39 +11,39 @@ const plates = [
   {
     Art: Digits,
     title: 'Neural Network',
-    alt: '手写数字 7 经过神经网络，输出层中对应数字 7 的节点被激活',
+    alt: zh.network,
     description: 'A network recognizes a handwritten seven.',
   },
   {
     Art: Heads,
     title: 'Multi-head Attention',
-    alt: '查询、键和值分流到四个注意力头，右侧合并各头的输出',
+    alt: zh.attention,
     description: 'Four attention heads combine their outputs.',
   },
   {
     Art: null,
     title: 'Gradient Descent',
-    alt: '小球沿损失曲面下降，圆圈标出部分迭代位置，下方是同一曲面的等高线。',
+    alt: zh.descent,
     description:
       'A point descends a loss surface above its contour map. Circles mark selected iterations.',
   },
   {
     Art: Convolution,
     title: 'Convolution',
-    alt: '像素猫经过水平 Sobel 滤波，右侧显示竖向边缘的强度',
+    alt: zh.convolution,
     description: 'A horizontal Sobel filter detects vertical edges in a pixel cat.',
   },
   {
     Art: Rotary,
     title: 'Rotary Embedding',
-    alt: '词元位置变化时，三组向量以不同角频率旋转。右侧曲线标出每组向量的纵向分量。',
+    alt: zh.rotary,
     description:
       'Three vectors rotate at different frequencies as token position advances. The curves show their vertical components.',
   },
   {
     Art: Diffusion,
     title: 'Diffusion',
-    alt: '从随机噪声到山月图像的三个去噪阶段示意',
+    alt: zh.diffusion,
     description: 'Noise resolves into mountains beneath a moon.',
   },
 ]
@@ -77,8 +78,8 @@ const plates = [
           <svg
             viewBox="0 0 620 430"
             role="img"
-            aria-label={alt}
-            data-label-en={plates[i].description}
+            aria-label={plates[i].description}
+            data-label-zh={alt}
             stroke="currentColor"
             fill="none"
             stroke-linejoin="round"
@@ -100,13 +101,18 @@ const plates = [
       ))}
     </span>
     <div class="plate-actions" hidden>
-      <button class="motion" aria-label="暂停动画">
+      <button class="motion" aria-label="Pause animation">
         <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="currentColor">
           <path class="pause" d="M4 3h2v10H4zm6 0h2v10h-2z" />
           <path class="play" d="M4 2.5 13 8l-9 5.5Z" />
         </svg>
       </button>
-      <button class="next" data-label-en="Next figure" aria-label="下一幅图" title="下一幅图">
+      <button
+        class="next"
+        data-label-zh={zh.nextFigure}
+        aria-label="Next figure"
+        title="Next figure"
+      >
         <svg
           viewBox="0 0 20 20"
           width="18"
@@ -152,6 +158,7 @@ const plates = [
   </script>
 </figure>
 <script>
+  import * as zh from '../locales/zh.mjs'
   import { plateClock } from '../scripts/animate'
   import { en } from '../scripts/language'
   const figure = document.querySelector<HTMLElement>('.plates')!
@@ -176,13 +183,7 @@ const plates = [
     figure.toggleAttribute('data-playing', playing)
     clock(playing)
     toggle.classList.toggle('paused', paused)
-    toggle.title = paused
-      ? en
-        ? 'Play animation'
-        : '播放动画'
-      : en
-        ? 'Pause animation'
-        : '暂停动画'
+    toggle.title = paused ? (en ? 'Play animation' : zh.play) : en ? 'Pause animation' : zh.pause
     toggle.setAttribute('aria-label', toggle.title)
   }
   new IntersectionObserver(([entry]) => {

@@ -1,3 +1,4 @@
+import * as zh from '../locales/zh.mjs'
 import { preference, resolveLanguage, type Preference } from '../languages'
 
 // Keep article text, chapter titles and content filters independent from UI preferences.
@@ -10,8 +11,8 @@ const picker = document.querySelector<HTMLElement>('.language-picker')!
 const trigger = picker.querySelector<HTMLButtonElement>('.language-trigger')!
 const list = picker.querySelector<HTMLElement>('#uiLanguageList')!
 const choices = [...list.querySelectorAll<HTMLButtonElement>('[data-language]')]
-let mode: Preference = 'auto'
-export let en = false
+let mode: Preference = 'en'
+export let en = true
 
 function render(next: Preference) {
   mode = next
@@ -20,18 +21,18 @@ function render(next: Preference) {
   root.dataset.ui = locale
   // Only explicitly marked interface strings participate in translation.
   root.lang = en ? 'en' : 'zh-CN'
-  document.querySelectorAll<HTMLElement>('[data-en]').forEach((node) => {
-    node.dataset.zh ??= node.textContent ?? ''
-    node.textContent = en ? node.dataset.en! : node.dataset.zh
+  document.querySelectorAll<HTMLElement>('[data-zh]').forEach((node) => {
+    node.dataset.en ??= node.textContent?.trim() ?? ''
+    node.textContent = en ? node.dataset.en! : node.dataset.zh!
     if (node.hasAttribute('lang')) node.lang = root.lang
   })
-  document.querySelectorAll<HTMLElement>('[data-label-en]').forEach((node) => {
-    node.dataset.labelZh ??= node.getAttribute('aria-label') ?? ''
-    const label = en ? node.dataset.labelEn! : node.dataset.labelZh
+  document.querySelectorAll<HTMLElement>('[data-label-zh]').forEach((node) => {
+    node.dataset.labelEn ??= node.getAttribute('aria-label') ?? ''
+    const label = en ? node.dataset.labelEn! : node.dataset.labelZh!
     node.setAttribute('aria-label', label)
     if (node.hasAttribute('title')) node.setAttribute('title', label)
-    if (node instanceof HTMLInputElement && node.dataset.placeholderEn) {
-      node.dataset.placeholderZh ??= node.placeholder
+    if (node instanceof HTMLInputElement && node.dataset.placeholderZh) {
+      node.dataset.placeholderEn ??= node.placeholder
       node.placeholder = en ? node.dataset.placeholderEn : node.dataset.placeholderZh
     }
   })
@@ -39,16 +40,16 @@ function render(next: Preference) {
     button.setAttribute('aria-pressed', String(button.dataset.language === mode))
   })
   list.querySelector('small')!.textContent =
-    resolveLanguage('auto', navigator.language) === 'zh' ? '中文' : 'EN'
-  const current = en ? 'English' : '中文'
-  trigger.title = en ? 'Interface language · ' + current : '界面语言 · ' + current
+    resolveLanguage('auto', navigator.language) === 'zh' ? 'ZH' : 'EN'
+  const current = en ? 'English' : zh.chinese
+  trigger.title = en ? 'Interface language · ' + current : zh.interfacePrefix + current
   trigger.setAttribute('aria-label', trigger.title)
   window.dispatchEvent(new Event('ui-change'))
 }
 
 function syncLanguage() {
   try {
-    mode = preference(localStorage.getItem(key))
+    mode = preference(localStorage.getItem(key) ?? 'en')
   } catch {
     /* Keep the current choice in memory when storage is blocked. */
   }
@@ -72,8 +73,7 @@ choices.forEach((button) => {
     const next = preference(button.dataset.language!)
     closePicker(true)
     try {
-      if (next === 'auto') localStorage.removeItem(key)
-      else localStorage.setItem(key, next)
+      localStorage.setItem(key, next)
     } catch {}
     render(next)
   })

@@ -1,4 +1,5 @@
 ---
+import * as zh from '../locales/zh.mjs'
 import { render } from 'astro:content'
 import ThemeIcon from '../components/ThemeIcon.astro'
 import LanguagePicker from '../components/LanguagePicker.astro'
@@ -16,17 +17,17 @@ const { post, older, newer } = Astro.props
 const { Content, headings, remarkPluginFrontmatter } = await render(post)
 const { title, date, number, category, abstract } = post.data
 const en = english(post)
-const t = (zh: string, eng: string) => (en ? eng : zh)
+const t = (chinese: string, english: string) => (en ? english : chinese)
 const author = site.owner
 const id = serial(number)
 const text: string = remarkPluginFrontmatter.articleText ?? ''
 const count = en
   ? (text.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu) || []).length + ' words'
-  : Array.from(text.replace(/\s/g, '')).length + ' 字'
+  : Array.from(text.replace(/\s/g, '')).length + zh.characters
 const contents = url('contents/')
 const chapters = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label')
 const hasNotes = remarkPluginFrontmatter.hasNotes
-if (hasNotes) chapters.push({ depth: 2, slug: 'footnote-label', text: t('注释', 'Notes') })
+if (hasNotes) chapters.push({ depth: 2, slug: 'footnote-label', text: t(zh.notes, 'Notes') })
 const citation = en
   ? author + '. “' + title + '.” ' + site.name + ', № ' + id + ', '
   : author + '．' + title + '［' + site.name + ' · ' + id + '］．'
@@ -35,15 +36,15 @@ const edition = post.edition
 const alternate = edition && url(edition.id + '/')
 const editionLabel = en
   ? edition?.original
-    ? '阅读中文原文'
-    : '阅读中文译文'
+    ? zh.readOriginal
+    : zh.readTranslation
   : edition?.original
     ? 'Read the English original'
     : 'Read the English translation'
 const themes = [
-  ['light', '浅色', 'Light'],
-  ['dark', '深色', 'Dark'],
-  ['system', '跟随系统', 'System'],
+  ['light', zh.light, 'Light'],
+  ['dark', zh.dark, 'Dark'],
+  ['system', zh.system, 'System'],
 ]
 ---
 
@@ -60,19 +61,19 @@ const themes = [
       class="open-rail js"
       aria-controls="uiReaderRail"
       aria-expanded="false"
-      aria-label="打开侧栏"
-      data-label-en="Open sidebar"
-      title="打开侧栏"
+      aria-label="Open sidebar"
+      data-label-zh={zh.openSidebar}
+      title="Open sidebar"
     >
       <svg viewBox="0 0 24 24">
         <path d="M3 4h18v16H3zM9 4v16" />
       </svg>
     </button>
     <noscript>
-      <a href={contents}>{t('目录', 'Contents')}</a>
+      <a href={contents}>{t(zh.contents, 'Contents')}</a>
     </noscript>
     <span class="trail">
-      <span data-en={categoryEnglish(category)}>{categoryKey(category)}</span>
+      <span data-zh={categoryKey(category)}>{categoryEnglish(category)}</span>
       <span class="crumb-separator">　/　</span>
       <span lang={lang}>{title}</span>
     </span>
@@ -80,13 +81,18 @@ const themes = [
       0%
     </span>
     <div class="toolsR js">
-      <button id="uiSearch" aria-label="搜索文章" data-label-en="Search posts" title="搜索文章">
+      <button
+        id="uiSearch"
+        aria-label="Search posts"
+        data-label-zh={zh.searchArticles}
+        title="Search posts"
+      >
         <svg viewBox="0 0 24 24">
           <circle cx="10" cy="10" r="7" />
           <path d="m15 15 6 6" />
         </svg>
       </button>
-      <button id="uiSave" data-id={post.id} aria-label="收藏文章">
+      <button id="uiSave" data-id={post.id} aria-label="Bookmark">
         <svg viewBox="0 0 24 24">
           <path d="M6 3h12v18l-6-4-6 4Z" />
         </svg>
@@ -96,13 +102,13 @@ const themes = [
       id="uiBarline"
       class="js"
       role="progressbar"
-      aria-label="阅读进度"
-      data-label-en="Reading progress"
+      aria-label="Reading progress"
+      data-label-zh={zh.readingProgress}
       aria-valuemin="0"
       aria-valuemax="100"
       aria-valuenow="0"
     ></div>
-    <aside id="uiReaderRail" aria-label="阅读侧栏" data-label-en="Reading sidebar">
+    <aside id="uiReaderRail" aria-label="Reading sidebar" data-label-zh={zh.readingSidebar}>
       <div class="rail-top">
         <a href={url()} class="rail-home" lang="en">
           {site.name}
@@ -112,8 +118,8 @@ const themes = [
           id="uiFoldRail"
           aria-controls="uiReaderRail"
           aria-expanded="true"
-          aria-label="收起侧栏"
-          title="收起侧栏"
+          aria-label="Collapse sidebar"
+          title="Collapse sidebar"
         >
           <svg viewBox="0 0 24 24">
             <rect x="2.5" y="4" width="19" height="16" rx="2" />
@@ -125,25 +131,25 @@ const themes = [
       <button
         class="js"
         id="uiLocate"
-        title="搜索文章"
-        aria-label="搜索文章"
-        data-label-en="Search posts"
+        title="Search posts"
+        aria-label="Search posts"
+        data-label-zh={zh.searchArticles}
       >
         <svg viewBox="0 0 24 24">
           <circle cx="10" cy="10" r="7" />
           <path d="m15 15 6 6" />
         </svg>
-        <span data-en="Search posts">搜索文章</span>
+        <span data-zh={zh.searchArticles}>Search posts</span>
         <kbd aria-hidden="true">/</kbd>
       </button>
       <div class="rail-heading">
-        <span data-en="On this page">篇内目录</span>
+        <span data-zh={zh.chapters}>On this page</span>
         <i></i>
       </div>
       <div id="uiChapbox">
-        <a href="#uiTop" aria-label="篇首" title="篇首" data-label-en="Title">
+        <a href="#uiTop" aria-label="Title" title="Title" data-label-zh={zh.title}>
           <small>00</small>
-          <span data-en="Title">篇首</span>
+          <span data-zh={zh.title}>Title</span>
         </a>
         {chapters.map((h, i) => (
           <a href={'#' + h.slug} aria-label={h.text} title={h.text}>
@@ -154,15 +160,15 @@ const themes = [
       </div>
       <div class="rail-preferences js">
         <div class="setting">
-          <span data-en="Text size">字号</span>
+          <span data-zh={zh.textSize}>Text size</span>
           <span class="options">
-            <button id="uiMinus" title="减小字号" aria-label="减小字号" data-label-en="Smaller">
+            <button id="uiMinus" title="Smaller" aria-label="Smaller" data-label-zh={zh.smaller}>
               <svg viewBox="0 0 24 24">
                 <path d="M5 12h14" />
               </svg>
             </button>
             <output id="uiFontValue" aria-live="polite"></output>
-            <button id="uiPlus" title="增大字号" aria-label="增大字号" data-label-en="Larger">
+            <button id="uiPlus" title="Larger" aria-label="Larger" data-label-zh={zh.larger}>
               <svg viewBox="0 0 24 24">
                 <path d="M5 12h14M12 5v14" />
               </svg>
@@ -170,24 +176,24 @@ const themes = [
           </span>
         </div>
         <div class="setting">
-          <span id="uiPalette" data-en="Theme">
-            外观
+          <span id="uiPalette" data-zh={zh.theme}>
+            Theme
           </span>
           <span class="options" role="group" aria-labelledby="uiPalette">
-            {themes.map(([mode, zh, eng]) => (
-              <button data-theme-choice={mode} title={zh} aria-label={zh} data-label-en={eng}>
+            {themes.map(([mode, chinese, eng]) => (
+              <button data-theme-choice={mode} title={eng} aria-label={eng} data-label-zh={chinese}>
                 <ThemeIcon mode={mode} />
               </button>
             ))}
           </span>
         </div>
         <div class="setting language-setting">
-          <span data-en="Interface" class="language-caption">
-            界面语言
+          <span data-zh={zh.interfaceLanguage} class="language-caption">
+            Interface
           </span>
           <LanguagePicker reader />
         </div>
-        <button id="uiTheme" class="theme compact-action" title="外观" aria-label="外观">
+        <button id="uiTheme" class="theme compact-action" title="Theme" aria-label="Theme">
           {themes.map(([mode]) => (
             <ThemeIcon mode={mode} />
           ))}
@@ -195,26 +201,26 @@ const themes = [
         <div class="rail-actions">
           <button
             class="copy"
-            title="复制引用"
-            aria-label="复制引用"
-            data-label-en="Copy citation"
+            title="Copy citation"
+            aria-label="Copy citation"
+            data-label-zh={zh.copyCitation}
             data-citation={citation + day(date) + t('．', '.')}
           >
             <svg viewBox="0 0 24 24">
               <path d="M8 8h12v13H8zM4 16V3h11" />
             </svg>
-            <span data-en="Copy citation">复制引用</span>
+            <span data-zh={zh.copyCitation}>Copy citation</span>
           </button>
           <button
             class="print"
-            title="打印 / 保存 PDF"
-            aria-label="打印 / 保存 PDF"
-            data-label-en="Print / Save PDF"
+            title="Print / Save PDF"
+            aria-label="Print / Save PDF"
+            data-label-zh={zh.printPdf}
           >
             <svg viewBox="0 0 24 24">
               <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1" />
             </svg>
-            <span data-en="Print">打印</span>
+            <span data-zh={zh.print}>Print</span>
           </button>
         </div>
       </div>
@@ -240,7 +246,7 @@ const themes = [
         {count}
         <span>│</span>
         <div>
-          {category}
+          {en ? categoryEnglish(category) : category}
           <PostLanguage post={post} />
         </div>
       </div>
@@ -264,7 +270,7 @@ const themes = [
     {chapters.length > 0 && (
       <noscript>
         <details class="static-chapters">
-          <summary>{t('篇内目录', 'On this page')}</summary>
+          <summary>{t(zh.chapters, 'On this page')}</summary>
           <ol>
             {chapters.map((h) => (
               <li>
@@ -283,8 +289,8 @@ const themes = [
       <span>
         {site.name.toUpperCase()}　/　{id}
       </span>
-      <button class="print" lang="zh-CN" data-en="Print / Save PDF">
-        打印 / 保存 PDF
+      <button class="print" lang="en" data-zh={zh.printPdf}>
+        Print / Save PDF
       </button>
     </div>
   </article>
@@ -293,26 +299,26 @@ const themes = [
       lang={older ? (english(older) ? 'en' : 'zh-CN') : undefined}
       href={older ? link(older) : contents}
     >
-      ←　{older ? older.data.title : <span data-en="All posts">全部文章</span>}
+      ←　{older ? older.data.title : <span data-zh={zh.allPosts}>All posts</span>}
     </a>
     <a
       lang={newer ? (english(newer) ? 'en' : 'zh-CN') : undefined}
       href={newer ? link(newer) : contents}
     >
-      {newer ? newer.data.title : <span data-en="All posts">全部文章</span>}　→
+      {newer ? newer.data.title : <span data-zh={zh.allPosts}>All posts</span>}　→
     </a>
   </div>
   <div id="uiNotice" role="status" hidden></div>
   <dialog id="uiNoteBox" aria-labelledby="uiNoteTitle">
     <div>
       <b id="uiNoteTitle"></b>
-      <button id="uiDismiss" aria-label="关闭注释" data-label-en="Close">
+      <button id="uiDismiss" aria-label="Close" data-label-zh={zh.closeNote}>
         ✕
       </button>
     </div>
     <div id="uiDefinition" lang={lang}></div>
     <a id="uiToNote" href="#footnote-label">
-      <span data-en="Go to note ↓">前往篇末注释 ↓</span>
+      <span data-zh={zh.goToNote}>Go to note ↓</span>
     </a>
   </dialog>
   <script src="../scripts/reader.ts"></script>

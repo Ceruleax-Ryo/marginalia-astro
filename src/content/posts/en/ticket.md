@@ -1,9 +1,8 @@
 ---
-number: 4
+number: 1
 date: 2025-09-13
 title: The back of an old train ticket
 category: Essay
-translationOf: zh/train-ticket
 abstract: A ticket falls out of an old book. On the front, an arrival time. On the back, a road without a name.
 keywords: bookmarks travel hand-drawn maps
 ---

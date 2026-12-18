@@ -1,4 +1,5 @@
 ---
+import * as zh from '../locales/zh.mjs'
 import Site from '../layouts/Site.astro'
 import Row from '../components/Row.astro'
 import Masthead from '../components/Masthead.astro'
@@ -7,23 +8,23 @@ import { categoryKey, categoryEnglish } from '../site'
 const posts = await published()
 const categories = [...new Set(posts.map((p) => categoryKey(p.data.category)))]
 const languages = [
-  { value: '', zh: '全部语言', en: 'All languages' },
-  { value: 'zh-CN', zh: '中文', en: '中文', lang: 'zh-CN' },
+  { value: '', zh: zh.allLanguages, en: 'All languages' },
   { value: 'en', zh: 'English', en: 'English', lang: 'en' },
+  { value: 'zh-CN', zh: zh.chinese, en: 'Chinese' },
 ]
 if (posts.some((post) => post.edition))
-  languages.push({ value: 'both', zh: '双语', en: 'Bilingual' })
+  languages.push({ value: 'both', zh: zh.bilingual, en: 'Bilingual' })
 const topics = [
-  { value: '', zh: '全部分类', en: 'All topics' },
+  { value: '', zh: zh.allTopics, en: 'All topics' },
   ...categories.map((c) => ({ value: c, zh: c, en: categoryEnglish(c) })),
 ]
 ---
 
-<Site title="文章目录">
+<Site title="Contents">
   <Masthead />
   <div class="tools">
     <h2>
-      <strong data-en="Contents">文章目录</strong>{' '}
+      <strong data-zh={zh.postIndex}>Contents</strong>{' '}
       <span class="secondary" lang="en" aria-hidden="true">
         CONTENTS
       </span>
@@ -32,52 +33,52 @@ const topics = [
       </sup>
     </h2>
     <div class="filters" hidden={!posts.length}>
-      <div class="fgroup" role="group" aria-label="文章语言" data-label-en="Post language">
+      <div class="fgroup" role="group" aria-label="Post language" data-label-zh={zh.postLanguage}>
         {languages.map((l) => (
           <button
             data-lang={l.value}
             lang={l.lang}
             aria-pressed={l.value === ''}
-            data-en={l.lang ? undefined : l.en}
+            data-zh={l.lang ? undefined : l.zh}
           >
-            {l.zh}
+            {l.en}
           </button>
         ))}
       </div>
-      <div class="fgroup" role="group" aria-label="文章分类" data-label-en="Topic">
+      <div class="fgroup" role="group" aria-label="Topic" data-label-zh={zh.topic}>
         {topics.map((c) => (
-          <button data-cat={c.value} aria-pressed={c.value === ''} data-en={c.en}>
-            {c.zh}
+          <button data-cat={c.value} aria-pressed={c.value === ''} data-zh={c.zh}>
+            {c.en}
           </button>
         ))}
       </div>
       <label class="filter-choice">
-        <select id="post-language" aria-label="文章语言" data-label-en="Post language">
+        <select id="post-language" aria-label="Post language" data-label-zh={zh.postLanguage}>
           {languages.map((l) => (
-            <option value={l.value} lang={l.lang} data-en={l.lang ? undefined : l.en}>
-              {l.zh}
+            <option value={l.value} lang={l.lang} data-zh={l.lang ? undefined : l.zh}>
+              {l.en}
             </option>
           ))}
         </select>
       </label>
       <label class="filter-choice">
-        <select id="post-topic" aria-label="文章分类" data-label-en="Topic">
+        <select id="post-topic" aria-label="Topic" data-label-zh={zh.topic}>
           {topics.map((c) => (
-            <option value={c.value} data-en={c.en}>
-              {c.zh}
+            <option value={c.value} data-zh={c.zh}>
+              {c.en}
             </option>
           ))}
         </select>
       </label>
-      <button id="reset-choice" data-en="Reset" hidden>
-        重置
+      <button id="reset-choice" data-zh={zh.reset} hidden>
+        Reset
       </button>
     </div>
     <div class="views">
       <button
         data-mode="full"
-        aria-label="摘要视图"
-        data-label-en="Show summaries"
+        aria-label="Show summaries"
+        data-label-zh={zh.summaries}
         aria-pressed="true"
       >
         <svg viewBox="0 0 18 16">
@@ -86,8 +87,8 @@ const topics = [
       </button>
       <button
         data-mode="brief"
-        aria-label="精简视图"
-        data-label-en="Compact view"
+        aria-label="Compact view"
+        data-label-zh={zh.compactView}
         aria-pressed="false"
       >
         <svg viewBox="0 0 18 16">
@@ -96,7 +97,7 @@ const topics = [
       </button>
     </div>
   </div>
-  <section aria-label="文章列表" data-label-en="Posts" id="list">
+  <section aria-label="Posts" data-label-zh={zh.posts} id="list">
     {posts.map((post) => (
       <Row post={post} />
     ))}
@@ -104,15 +105,15 @@ const topics = [
   <div id="none" hidden={posts.length > 0}>
     {posts.length ? (
       <>
-        <p role="status" data-en="No posts match these filters.">
-          没有符合这组条件的文章。
+        <p role="status" data-zh={zh.noMatches}>
+          No posts match these filters.
         </p>
-        <button class="blue" id="clear-filters" data-en="Clear filters">
-          清除筛选
+        <button class="blue" id="clear-filters" data-zh={zh.clearFilters}>
+          Clear filters
         </button>
       </>
     ) : (
-      <p data-en="No posts yet.">还没有发表文章。</p>
+      <p data-zh={zh.noPosts}>No posts yet.</p>
     )}
   </div>
 </Site>

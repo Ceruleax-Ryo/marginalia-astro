@@ -1,3 +1,4 @@
+import * as zh from '../locales/zh.mjs'
 import { en } from './language'
 const el = (id: string) => document.getElementById(id)!
 const box = el('uiNoteBox') as HTMLDialogElement
@@ -23,7 +24,7 @@ document.querySelectorAll<HTMLAnchorElement>('a[data-footnote-ref]').forEach((a)
     e.preventDefault()
     const note = target.cloneNode(true) as HTMLElement
     note.querySelectorAll('[data-footnote-backref]').forEach((n) => n.remove())
-    el('uiNoteTitle').textContent = (en ? 'Note ' : '注 ') + a.textContent
+    el('uiNoteTitle').textContent = (en ? 'Note ' : zh.note) + a.textContent
     note.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'))
     el('uiDefinition').replaceChildren(...Array.from(note.childNodes))
     el('uiToNote').setAttribute('href', a.hash)

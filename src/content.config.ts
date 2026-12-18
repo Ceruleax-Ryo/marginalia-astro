@@ -12,7 +12,7 @@ const posts = defineCollection({
     title: z.string().trim().min(1),
     date: z.coerce.date(),
     abstract: z.string().optional(),
-    category: z.string().default('随笔'),
+    category: z.string().default('Essay'),
     keywords: z.string().optional(),
     translationOf: z
       .string()

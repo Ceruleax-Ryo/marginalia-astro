@@ -1,0 +1,33 @@
+---
+number: 3
+date: 2025-11-08
+title: The space between letters
+category: Technology
+abstract: Move a slider and watch five small gaps change the width of a word.
+keywords: MDX spacing typography
+---
+
+import Spacing from '../../../components/Spacing.astro'
+
+## Try it
+
+Move the slider one step to the right. The first letter stays put. The second moves one pixel. Watch the last letter closely and you’ll see it move five.
+
+<Spacing />
+
+## Count the gaps
+
+Each of the six letters sits in a box 32 pixels wide. Only the five shaded gaps grow. At four pixels per gap, the word takes up 212 pixels.
+
+```js
+function lineWidth(count, spacing) {
+  const gaps = Math.max(0, count - 1)
+  return count * 32 + gaps * spacing
+}
+
+lineWidth(6, 4) // 212
+```
+
+## Try one letter
+
+A single letter has no gap beside it, so its box stays 32 pixels wide. With no letters, the width should be zero. That last case is why the function sets a lower bound on the gap count.

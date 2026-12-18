@@ -1,4 +1,5 @@
 ---
+import * as zh from '../locales/zh.mjs'
 interface Props {
   reader?: boolean
 }
@@ -8,9 +9,9 @@ const { reader = false } = Astro.props
 <div class:list={['language-picker', 'js', { 'reader-language': reader }]}>
   <button
     class="language-trigger"
-    aria-label="界面语言"
-    data-label-en="Interface language"
-    title="界面语言"
+    aria-label="Interface language"
+    data-label-zh={zh.interfaceLanguage}
+    title="Interface language"
     aria-expanded="false"
     aria-controls="uiLanguageList"
   >
@@ -27,21 +28,21 @@ const { reader = false } = Astro.props
       <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
       <path d="M2.5 12h19" />
     </svg>
-    <span data-en="EN">中文</span>
+    <span data-zh={zh.chinese}>EN</span>
     <svg class="chevron" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
       <path d="m1 3 4 4 4-4" stroke="currentColor" stroke-width="1.3" fill="none" />
     </svg>
   </button>
   <div id="uiLanguageList" role="group" aria-labelledby="uiLanguageLabel" hidden>
-    <strong id="uiLanguageLabel" data-en="Interface language">
-      界面语言
+    <strong id="uiLanguageLabel" data-zh={zh.interfaceLanguage}>
+      Interface language
     </strong>
     <button data-language="auto">
-      <span data-en="Browser default">跟随浏览器</span>
+      <span data-zh={zh.browserDefault}>Browser default</span>
       <small></small>
     </button>
-    <button data-language="zh" lang="zh-CN">
-      中文
+    <button data-language="zh" data-zh={zh.chinese}>
+      Chinese
     </button>
     <button data-language="en" lang="en">
       English

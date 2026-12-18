@@ -1,3 +1,4 @@
+import * as zh from '../locales/zh.mjs'
 import { prepareIndex, search, excerpt } from './search'
 import { motion, rollNumber } from './motion'
 import { en } from './language'
@@ -63,14 +64,14 @@ function filter() {
   summary.textContent = !matches.length
     ? en
       ? 'No matching articles'
-      : '没有匹配的文章'
+      : zh.noResults
     : terms.length
       ? en
         ? 'Results'
-        : '搜索结果'
+        : zh.results
       : en
         ? 'Recent articles'
-        : '最近文章'
+        : zh.recent
   rollNumber(count, matches.length ? String(matches.length).padStart(2, '0') : '', !!matches.length)
 }
 async function loadIndex() {
@@ -82,7 +83,7 @@ async function loadIndex() {
 function openSearch() {
   if (find.open) return
   find.showModal()
-  if (!index) summary.textContent = en ? 'Searching…' : '搜索中…'
+  if (!index) summary.textContent = en ? 'Searching…' : zh.searching
   input.value = ''
   input.focus()
   if (index) return filter()
@@ -92,7 +93,7 @@ function openSearch() {
       if (find.open) filter()
     })
     .catch(() => {
-      summary.textContent = en ? 'Search unavailable' : '暂时无法加载搜索索引'
+      summary.textContent = en ? 'Search unavailable' : zh.searchError
     })
     .finally(() => {
       pending = undefined

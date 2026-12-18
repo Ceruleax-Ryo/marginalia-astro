@@ -1,4 +1,5 @@
 ---
+import * as zh from '../locales/zh.mjs'
 import Site from '../layouts/Site.astro'
 import Row from '../components/Row.astro'
 import { published } from '../posts'
@@ -6,16 +7,16 @@ const posts = await published()
 const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))]
 ---
 
-<Site title="归档">
+<Site title="Archive">
   <div class="subhead">
     <h1>
-      <span data-en="Archive">归档</span>{' '}
+      <span data-zh={zh.archive}>Archive</span>{' '}
       <i class="secondary" lang="en" aria-hidden="true">
         Archive
       </i>
     </h1>
-    <p data-en={`${posts.length} ${posts.length === 1 ? 'post' : 'posts'} · Newest first`}>
-      共 {posts.length} 篇 · 按发表时间排列
+    <p data-zh={zh.archiveCount.replace('{count}', String(posts.length))}>
+      {posts.length} {posts.length === 1 ? 'post' : 'posts'} · Newest first
     </p>
   </div>
   {years.map((y) => (

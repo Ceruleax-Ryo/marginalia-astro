@@ -1,3 +1,4 @@
+import * as zh from '../locales/zh.mjs'
 import { en } from './language'
 import { motion, rollNumber, selectionMarker } from './motion'
 import { rail, narrow, closeSidebar } from './reader-sidebar'
@@ -139,9 +140,9 @@ document.querySelectorAll<HTMLButtonElement>('.copy').forEach((b) =>
     const line = b.dataset.citation + ' ' + url
     try {
       await navigator.clipboard.writeText(line)
-      announce(en ? 'Citation copied' : '已复制本文引用')
+      announce(en ? 'Citation copied' : zh.copied)
     } catch {
-      window.prompt(en ? 'Copy citation' : '复制本文引用', line)
+      window.prompt(en ? 'Copy citation' : zh.copyCitation, line)
     }
   }),
 )

@@ -1,25 +1,26 @@
 ---
+import * as zh from '../locales/zh.mjs'
 import Site from '../layouts/Site.astro'
 import Masthead from '../components/Masthead.astro'
 import { site, url } from '../site'
 ---
 
-<Site title="关于">
+<Site title="About">
   <Masthead />
   <section class="about">
     <h2>
-      <span data-en="About">关于</span>{' '}
+      <span data-zh={zh.about}>About</span>{' '}
       <i class="secondary" lang="en" aria-hidden="true">
         About
       </i>
     </h2>
     <div>
-      <p data-en={`Hello, I’m ${site.owner}. Welcome to my personal blog.`}>
-        你好，我是 {site.owner}。欢迎来读我的个人博客。
+      <p data-zh={zh.greeting.replace('{name}', () => site.owner)}>
+        I’m {site.owner}. Welcome to my journal.
       </p>
-      <p data-en={site.aboutEn}>{site.about}</p>
-      <a href={url('contents/')} data-en="Browse posts →">
-        翻阅目录 →
+      <p data-zh={site.about}>{site.aboutEn}</p>
+      <a href={url('contents/')} data-zh={zh.browseContents}>
+        Browse posts →
       </a>
     </div>
   </section>

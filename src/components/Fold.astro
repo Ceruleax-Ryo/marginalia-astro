@@ -3,7 +3,12 @@ import { fold } from '../fold'
 ---
 
 <figure class="fold">
-  <svg class="sculpture" viewBox="-232 -162 464 366" role="img" aria-label="蓝色细线构成的扭转环面">
+  <svg
+    class="sculpture"
+    viewBox="-232 -162 464 366"
+    role="img"
+    aria-label="A twisted torus drawn in blue lines"
+  >
     <g transform="rotate(-14)">
       {fold().map(({ transform }) => (
         <circle r="1" transform={transform} vector-effect="non-scaling-stroke" />
@@ -13,7 +18,7 @@ import { fold } from '../fold'
   <figcaption>
     <span lang="en">Fig. 01</span>
     <i lang="en">Fold</i>
-    <button hidden aria-label="暂停动画">
+    <button hidden aria-label="Pause animation">
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor">
         <path class="pause" d="M4 3h2v10H4zm6 0h2v10h-2z" />
         <path class="play" d="M4 2.5 13 8l-9 5.5Z" />
@@ -59,7 +64,7 @@ import { fold } from '../fold'
   function setPaused(value: boolean) {
     paused = value
     toggle.classList.toggle('paused', paused)
-    toggle.title = paused ? '播放动画' : '暂停动画'
+    toggle.title = paused ? 'Play animation' : 'Pause animation'
     toggle.setAttribute('aria-label', toggle.title)
     sync()
   }

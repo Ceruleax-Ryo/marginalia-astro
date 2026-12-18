@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { diffusionPaths } from './src/scripts/diffusion.ts'
+import { diffusionPaths } from '../../src/scripts/diffusion.ts'
 import {
   descent,
   iterates,
@@ -15,7 +15,7 @@ import {
   loss,
   mesh,
   learningRate,
-} from './src/scripts/geometry.ts'
+} from '../../src/scripts/geometry.ts'
 
 test('Diffusion generates four deterministic ink bands per panel', () => {
   const paths = diffusionPaths()

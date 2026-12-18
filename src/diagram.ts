@@ -6,13 +6,13 @@ export function diagram(s: number) {
     gaps = ''
   const dim = (l: number, r: number, y: number) =>
     `<path d="M${l} ${y}H${r} M${l - 1.8} ${y + 2}l3.6 -4 M${r - 1.8} ${y + 2}l3.6 -4"/>`
-  Array.from('在字与字之间').forEach((c, i) => {
+  Array.from('MARGIN').forEach((c, i) => {
     const a = x + i * (32 + s)
     cells += `<rect x="${a}" y="37" width="32" height="32"/><path d="M${a + 16} 37v32M${a} 53h32" stroke-dasharray="1 1.3" opacity=".28"/><text x="${a + 16}" y="64" class="character">${c}</text>`
     if (i < 5)
       gaps += `<rect fill="url(#hatch)" stroke="none" x="${a + 32}" y="37" width="${s}" height="32"/>`
   })
-  return `<svg role="img" aria-label="每字 32 像素，字距 ${s} 像素，总宽 ${w} 像素" viewBox="0 0 292 110">
+  return `<svg role="img" aria-label="Six 32 px letters spaced ${s} px apart, ${w} px in total" viewBox="0 0 292 110">
  <defs><pattern id="hatch" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="var(--plot-gap)"/><path d="M0 2L2 0" stroke="currentColor" stroke-width=".5"/></pattern></defs>
  <g stroke="currentColor" stroke-width=".43" fill="none" text-anchor="middle">
  <path d="M${x} 34V18 M${x + w} 34V18 M${x} 72V87 M${first} 72V87 M${first + s} 72V87" opacity=".65"/>

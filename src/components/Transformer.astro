@@ -15,9 +15,10 @@ const scores = [8, 16, 10, 28, 13, 42, 20, 9, 12, 33, 61, 17, 11, 22, 8, 14]
 
 <figure class="stack">
   <svg viewBox="0 0 560 570" role="img" aria-labelledby="stack-title stack-desc">
-    <title id="stack-title">Transformer 解码器分层示意图</title>
+    <title id="stack-title">Layers of a transformer decoder</title>
     <desc id="stack-desc">
-      由下向上，词元嵌入经过多层因果自注意力和前馈网络，最后映射为下一词元的分数。省略了归一化和残差连接。
+      From bottom to top, token embeddings pass through causal self-attention and feedforward layers
+      to produce next-token scores. Normalization and residual connections are omitted.
     </desc>
     <defs>
       <pattern id="etch" width="4" height="4" patternUnits="userSpaceOnUse">
@@ -143,7 +144,7 @@ const scores = [8, 16, 10, 28, 13, 42, 20, 9, 12, 33, 61, 17, 11, 22, 8, 14]
     </g>
   </svg>
   <figcaption>
-    <span>FIG. 02</span> Transformer 解码器 · 结构简图
+    <span>FIG. 02</span> Transformer decoder
   </figcaption>
 </figure>
 <style>

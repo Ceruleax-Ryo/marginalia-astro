@@ -1,25 +1,23 @@
 ---
+import * as zh from '../locales/zh.mjs'
 import Site from '../layouts/Site.astro'
 import Row from '../components/Row.astro'
 import { published } from '../posts'
 import { url } from '../site'
 ---
 
-<Site title="收藏">
+<Site title="Saved">
   <div class="subhead">
-    <h1 data-en="Saved">收藏</h1>
+    <h1 data-zh={zh.saved}>Saved</h1>
     <p>
-      <span data-en="Saved on this device">本机收藏</span> · <span id="uiTotal">0</span>
-      <span class="secondary"> 篇</span>
+      <span data-zh={zh.savedOnDevice}>Saved on this device</span> · <span id="uiTotal">0</span>
     </p>
   </div>
-  <noscript>查看本机收藏需要开启 JavaScript。</noscript>
+  <noscript>Enable JavaScript to see the posts saved on this device.</noscript>
   <p id="uiEmpty" hidden>
-    <span data-en="Use the bookmark at the top of a post to save it here.">
-      点击文章右上角的书签即可收藏。
-    </span>{' '}
-    <a data-en="Browse posts →" class="blue" href={url('contents/')}>
-      浏览文章 →
+    <span data-zh={zh.saveHint}>Use the bookmark at the top of a post to save it here.</span>{' '}
+    <a data-zh={zh.browse} class="blue" href={url('contents/')}>
+      Browse posts →
     </a>
   </p>
   <section id="uiShelf" hidden>

@@ -1,3 +1,4 @@
+import * as zh from '../locales/zh.mjs'
 import { en } from './language'
 import { motion } from './motion'
 const el = (id: string) => document.getElementById(id)!
@@ -10,7 +11,13 @@ const root = document.documentElement
 function syncFold() {
   const compact = root.dataset.rail === 'compact'
   fold.setAttribute('aria-expanded', String(!compact))
-  fold.title = compact ? (en ? 'Expand sidebar' : '展开侧栏') : en ? 'Collapse sidebar' : '收起侧栏'
+  fold.title = compact
+    ? en
+      ? 'Expand sidebar'
+      : zh.expandSidebar
+    : en
+      ? 'Collapse sidebar'
+      : zh.collapseSidebar
   fold.setAttribute('aria-label', fold.title)
 }
 fold.addEventListener('click', () => {

@@ -1,4 +1,5 @@
 ---
+import * as zh from '../locales/zh.mjs'
 import Site from '../layouts/Site.astro'
 import Plates from '../components/Plates.astro'
 import { published, link, english } from '../posts'
@@ -10,20 +11,20 @@ const recent = (await published()).slice(0, 3)
 <Site title={site.name} cover>
   <Plates />
   <div class="journal">
-    <p class="welcome" data-en={site.subtitleEn}>
-      {site.subtitle}
+    <p class="welcome" data-zh={site.subtitle}>
+      {site.subtitleEn}
     </p>
     {recent.length > 0 && (
       <section aria-labelledby="latest">
         <div class="section-title">
           <h2 id="latest">
-            <span data-en="Recent writing">近作</span>{' '}
+            <span data-zh={zh.recentWriting}>Recent writing</span>{' '}
             <i class="secondary" lang="en" aria-hidden="true">
               Recent writing
             </i>
           </h2>
           <a href={url('contents/')}>
-            <span data-en="All posts">全部文章</span> <span aria-hidden="true">→</span>
+            <span data-zh={zh.allPosts}>All posts</span> <span aria-hidden="true">→</span>
           </a>
         </div>
         {recent.map((post) => (
