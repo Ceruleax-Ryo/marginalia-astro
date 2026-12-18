@@ -57,8 +57,13 @@ export function excerpt(hit: Index[number], terms: string[]) {
     const at = hit.lowerText.indexOf(term)
     if (at < 0) continue
     const start = Math.max(0, at - 18)
+    // Start at a word boundary so the snippet never opens mid-word. Writing
+    // without spaces, such as Chinese, has no boundary to find.
+    const midWord = start > 0 && !/\s/.test(hit.text[start - 1])
+    const gap = midWord ? hit.text.slice(start, at).search(/\s/) : -1
+    const from = gap < 0 ? start : start + gap + 1
     const end = at + term.length + 38
-    return (start ? '…' : '') + hit.text.slice(start, end) + (end < hit.text.length ? '…' : '')
+    return (from > 0 ? '…' : '') + hit.text.slice(from, end) + (end < hit.text.length ? '…' : '')
   }
   return ''
 }

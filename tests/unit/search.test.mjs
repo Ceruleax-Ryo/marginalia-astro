@@ -37,4 +37,8 @@ test('Excerpts preserve case, collapse whitespace and include late matches', () 
   assert.equal(excerpt(index[0], [spacing]), '')
   const [long] = prepareIndex([{ ...index[0], text: spacing[0].repeat(10000) + spacing }])
   assert.equal(excerpt(long, [spacing]), '…' + spacing[0].repeat(18) + spacing)
+  const [english] = prepareIndex([
+    { ...index[0], text: 'Without a paperback in sight, keep pencil close.' },
+  ])
+  assert.equal(excerpt(english, ['pencil']), '…in sight, keep pencil close.')
 })
