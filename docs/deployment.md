@@ -32,7 +32,7 @@ npm run verify
 npm run preview
 ```
 
-The verifier checks the generated navigation, search paths, canonical links, and language metadata. The [CI workflow](../.github/workflows/ci.yml) tests both root and subdirectory builds. It does not publish the site.
+The verifier checks the generated navigation, search paths, canonical links, and language metadata. The [CI workflow](../.github/workflows/ci.yml) tests both root and subdirectory builds.
 
 ### Custom domain or 1Panel
 
@@ -45,9 +45,10 @@ Replace the example origin before building. Create a static site in 1Panel and u
 
 ### GitHub Pages project site
 
-```dotenv
-SITE_URL=https://your-name.github.io
-BASE_PATH=/your-repository/
-```
+The [live demo](https://ceruleax-ryo.github.io/marginalia-astro/) updates after all checks pass on `main`. Copies of the template run the same checks with publishing disabled.
 
-Set these values in the environment that builds your Pages artifact. Publish `dist/` with your Pages workflow. Include the project prefix in any root-relative links you write by hand.
+1. In **Settings → Pages**, choose **GitHub Actions** as the source.
+2. In the [workflow](../.github/workflows/ci.yml), replace `Ceruleax-Ryo/marginalia-astro` in the upload condition with your repository's `owner/name`. Adjust the branch if needed.
+3. Push the change to your publishing branch. Once the workflow finishes, open `https://your-name.github.io/your-repository/`.
+
+The workflow derives `SITE_URL` from the repository owner and `BASE_PATH` from the repository name. For a custom domain, set both values explicitly in the subdirectory build step. Include the project prefix in any root-relative links you write by hand.

@@ -2,7 +2,7 @@
 
 An Astro journal for essays, reading notes, and small experiments in code.
 
-[Use this template](https://github.com/Ceruleax-Ryo/marginalia-astro/generate) · [Writing guide](docs/writing.md) · [Configuration and deployment](docs/deployment.md) · [Contributing](CONTRIBUTING.md)
+[Live demo](https://ceruleax-ryo.github.io/marginalia-astro/) · [Use this template](https://github.com/Ceruleax-Ryo/marginalia-astro/generate) · [Writing guide](docs/writing.md) · [Configuration and deployment](docs/deployment.md) · [Contributing](CONTRIBUTING.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.png">
