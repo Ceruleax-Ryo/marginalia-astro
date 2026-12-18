@@ -1,5 +1,67 @@
 import { test, expect } from '@playwright/test'
 
+test('a missing nested URL keeps navigation and search under the project path', async ({
+  page,
+}) => {
+  const response = await page.goto('old/notes/missing/')
+  expect(response.status()).toBe(404)
+  await expect(page.getByRole('heading', { name: /slipped into the margin/ })).toBeVisible()
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Back to Contents' })).toHaveAttribute(
+    'href',
+    '/journal/contents/',
+  )
+  await expect(page.locator('.recent')).toHaveCount(2)
+  await expect(page.locator('.recent').first()).toHaveAttribute('href', '/journal/zh/spacing/')
+  await page.keyboard.press('/')
+  await page.getByRole('searchbox').fill('needle')
+  await expect(page.getByRole('dialog').getByRole('link')).toHaveAttribute(
+    'href',
+    '/journal/en/headings/',
+  )
+})
+
+test('subjects link the index, article list and reader without exposing drafts', async ({
+  page,
+}) => {
+  await page.goto('subjects/')
+  await expect(page.locator('main h2')).toHaveText(['Design', 'Essay'])
+  await page.getByRole('link', { name: /Design.*1 post/ }).click()
+  await expect(page).toHaveURL(/\/journal\/subjects\/design\/$/)
+  await expect(page.locator('main .entry')).toHaveCount(1)
+  await page.locator('main .entry').click()
+  await expect(page.locator('.trail a')).toHaveAttribute('href', '/journal/subjects/design/')
+  await expect(page.locator('link[type="application/rss+xml"]')).toHaveCount(2)
+})
+
+test('RSS discovery, language isolation and permanent links agree', async ({ page, request }) => {
+  await page.goto('./')
+  for (const [id, lang, slug] of [
+    ['en', 'en', 'headings'],
+    ['zh', 'zh-CN', 'spacing'],
+  ]) {
+    const path = '/journal/' + id + '/rss.xml'
+    await expect(
+      page.locator(`link[type="application/rss+xml"][hreflang="${lang}"]`),
+    ).toHaveAttribute('href', path)
+    const response = await request.get(path)
+    expect(response.ok()).toBeTruthy()
+    const xml = await response.text()
+    if (id === 'en') expect(await (await request.get('rss.xml')).text()).toBe(xml)
+    const feed = await page.evaluate((source) => {
+      const doc = new globalThis.DOMParser().parseFromString(source, 'application/xml')
+      return {
+        language: doc.querySelector('language')?.textContent,
+        links: Array.from(doc.querySelectorAll('item link'), (node) => node.textContent),
+        description: doc.querySelector('item description')?.textContent,
+      }
+    }, xml)
+    expect(feed.language).toBe(lang)
+    expect(feed.links).toEqual([`https://example.org/journal/${id}/${slug}/`])
+    expect(feed.description).toContain(id === 'en' ? 'unique needle' : 'A & B < C')
+  }
+})
+
 test('common headings keep their anchors and search still opens', async ({ page }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))

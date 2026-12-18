@@ -13,9 +13,17 @@ Edit [`src/site.ts`](../src/site.ts) or copy [`.env.example`](../.env.example) t
 | `SITE_SUBTITLE_EN` | Site introduction | English text on the cover and contents page |
 | `SITE_ABOUT_EN` | Author profile | English paragraph on the About page |
 | `SITE_SUBTITLE`, `SITE_ABOUT` | Chinese translations | Optional text for the Chinese interface |
-| `SITE_URL` | Unset | Public origin used to generate canonical links |
+| `SITE_URL` | Unset | Public origin used for canonical links and RSS feeds |
 | `BASE_PATH` | `/` | Path where the site is served, including both slashes |
 | `LOCAL_POSTS` | `false` | Use [local writing](writing.md#keeping-personal-writing-separate) instead of the samples |
+
+## RSS and missing pages
+
+Set `SITE_URL` to the public origin, such as `https://example.org`. Put any project prefix in `BASE_PATH`. Without a public origin, production builds omit the feeds and subscription links.
+
+Each language with published posts gets its own feed at `en/rss.xml` or `zh/rss.xml` under the site base. The shorter `rss.xml` path serves the English feed when available, otherwise the Chinese feed. Each item includes the post’s title, permanent URL, publication date, and abstract or opening excerpt. Readers can subscribe from the footer or use feed discovery in the page head.
+
+The build includes `404.html`. On a custom host, serve it for missing paths with HTTP status 404 and keep the requested URL in the address bar. The page links to Contents and the three latest posts. Press `/` to search.
 
 ## Visual details
 

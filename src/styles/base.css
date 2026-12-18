@@ -40,7 +40,7 @@ button {
 }
 button:hover,
 a:hover,
-nav a[aria-current='page'],
+nav a[aria-current],
 .active,
 button[aria-pressed='true'] {
   color: var(--blue);
@@ -126,7 +126,7 @@ nav a {
   position: relative;
   padding: 9px 0;
 }
-nav a[aria-current='page']:after {
+nav a[aria-current]:after {
   content: '';
   position: absolute;
   background: var(--blue);

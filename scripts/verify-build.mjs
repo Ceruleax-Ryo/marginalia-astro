@@ -6,11 +6,21 @@ import config from '../astro.config.mjs'
 const base = config.base.replace(/\/$/, '') + '/'
 const read = (path) => readFileSync(join('dist', path), 'utf8')
 const posts = JSON.parse(read('search.json'))
-const sections = ['', 'contents/', 'archive/', 'saved/', 'about/']
+const sections = ['', 'contents/', 'subjects/', 'archive/', 'saved/', 'about/']
 const contents = read('contents/index.html')
+const feeds = config.site ? [...new Set(posts.map((post) => post.lang.split('-')[0]))].sort() : []
+
+function checkFeeds(html) {
+  const links = [...html.matchAll(/<link [^>]*type="application\/rss\+xml"[^>]*href="([^"]+)"/g)]
+  assert.deepEqual(
+    links.map((match) => match[1]),
+    feeds.map((lang) => base + lang + '/rss.xml'),
+  )
+}
 
 function checkPage(path) {
   const html = read(path + 'index.html')
+  checkFeeds(html)
   assert.ok(html.includes(`data-index="${base}search.json"`), `Search URL on ${path}`)
   assert.ok(html.includes(`href="${base}favicon.svg"`), `Favicon on ${path}`)
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
@@ -18,6 +28,37 @@ function checkPage(path) {
   assert.equal(canonical, expected, `Canonical URL on ${path}`)
   return html
 }
+
+const missing = read('404.html')
+assert.ok(missing.includes(`data-index="${base}search.json"`))
+assert.ok(missing.includes(`href="${base}contents/"`))
+assert.ok(!missing.includes('rel="canonical"'))
+assert.deepEqual(
+  [...missing.matchAll(/class="recent" href="([^"]+)"/g)].map((match) => match[1]),
+  posts.slice(0, 3).map((post) => post.href),
+)
+
+for (const lang of feeds) {
+  const xml = read(lang + '/rss.xml')
+  const expected = posts.filter((post) => post.lang.split('-')[0] === lang)
+  assert.ok(xml.includes(`<language>${expected[0].lang}</language>`))
+  assert.deepEqual(
+    [...xml.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]),
+    [base, ...expected.map((post) => post.href)].map((path) => new URL(path, config.site).href),
+  )
+  if (lang === feeds[0]) assert.equal(read('rss.xml'), xml)
+}
+
+const subjects = read('subjects/index.html').match(/<main\b[^>]*>(.*?)<\/main>/s)[1]
+const grouped = []
+for (const [, href] of subjects.matchAll(/<a href="([^"]+)"/g)) {
+  assert.ok(href.startsWith(base + 'subjects/'))
+  const page = checkPage(href.slice(base.length))
+  const entries = [...page.matchAll(/<a [^>]*href="([^"]+)" data-id=/g)]
+  assert.ok(entries.length > 0, href)
+  for (const [, path] of entries) grouped.push(path)
+}
+assert.deepEqual(grouped.sort(), posts.map((post) => post.href).sort())
 
 for (const path of sections) {
   const nav = checkPage(path).match(/<nav\b[^>]*>(.*?)<\/nav>/s)?.[1]

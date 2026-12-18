@@ -1,0 +1,61 @@
+---
+import Site from '../layouts/Site.astro'
+import RecentWriting from '../components/RecentWriting.astro'
+import * as zh from '../locales/zh.mjs'
+import { url } from '../site'
+---
+
+<Site title="Page not found" localizedTitle={zh.notFound} notFound>
+  <div class="missing">
+    <div class="notice">
+      <span class="error-code">Nº 404</span>
+      <h1 data-zh={zh.slipped}>This page has slipped into the margin.</h1>
+      <a href={url('contents/')} data-zh={zh.backToContents}>
+        Back to Contents →
+      </a>
+      <p class="js">
+        <span data-zh={zh.press}>Press</span> <kbd>/</kbd>{' '}
+        <span data-zh={zh.toSearch}>to search the journal.</span>
+      </p>
+    </div>
+    <RecentWriting />
+  </div>
+</Site>
+<style>
+  .missing {
+    max-width: 656px;
+    margin: auto;
+  }
+  .notice {
+    padding: clamp(48px, 9vh, 100px) 0;
+    text-align: center;
+  }
+  .error-code {
+    font: 14px var(--measure);
+    color: var(--blue);
+  }
+  h1 {
+    max-width: 17ch;
+    margin: 24px auto 28px;
+    font: 510 clamp(34px, 5vw, 52px)/1.14 var(--song);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .notice a {
+    color: var(--blue);
+    font-size: 19px;
+  }
+  .notice a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .notice p {
+    margin-top: 16px;
+    font: 14px var(--sans);
+    color: var(--muted);
+  }
+  .notice kbd {
+    display: inline-block;
+    margin-inline: 2px;
+  }
+</style>

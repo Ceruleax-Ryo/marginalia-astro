@@ -3,6 +3,7 @@ import * as zh from '../locales/zh.mjs'
 import ThemeIcon from '../components/ThemeIcon.astro'
 import LanguagePicker from '../components/LanguagePicker.astro'
 import { site, url } from '../site'
+import { feeds } from '../feeds'
 import '@fontsource-variable/newsreader/standard.css'
 import '@fontsource-variable/newsreader/standard-italic.css'
 import '../styles/base.css'
@@ -23,17 +24,23 @@ interface Props {
   description?: string
   canonical?: string
   alternate?: string
+  localizedTitle?: string
+  notFound?: boolean
 }
-const { title, en, reading, cover, description, canonical, alternate } = Astro.props
+const { title, en, reading, cover, description, canonical, alternate, localizedTitle, notFound } =
+  Astro.props
+const subscriptions = Astro.site || import.meta.env.DEV ? await feeds() : []
 const links = [
   ['', zh.home, 'Home'],
   ['contents/', zh.contents, 'Contents'],
+  ['subjects/', zh.subjects, 'Subjects'],
   ['archive/', zh.archive, 'Archive'],
   ['saved/', zh.saved, 'Saved'],
   ['about/', zh.about, 'About'],
 ]
 const search = 'Search articles'
-const titleZh = links.find(([path]) => Astro.url.pathname === url(path))?.[1] ?? title
+const titleZh =
+  localizedTitle ?? links.find(([path]) => Astro.url.pathname === url(path))?.[1] ?? title
 ---
 
 <!doctype html>
@@ -58,7 +65,17 @@ const titleZh = links.find(([path]) => Astro.url.pathname === url(path))?.[1] ??
       data-zh={!reading && !cover ? titleZh + ' · ' + site.name : undefined}
     >{cover ? site.name : title + ' · ' + site.name}</title>
     <meta name="description" content={description || (reading ? title : site.subtitleEn)} />
-    {Astro.site && (
+    {notFound && <meta name="robots" content="noindex" />}
+    {subscriptions.map((feed) => (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={site.name + ' · ' + feed.label}
+        hreflang={feed.lang}
+        href={feed.href}
+      />
+    ))}
+    {Astro.site && !notFound && (
       <link rel="canonical" href={new URL(canonical || Astro.url.pathname, Astro.site)} />
     )}
     {alternate && canonical && (
@@ -113,7 +130,13 @@ const titleZh = links.find(([path]) => Astro.url.pathname === url(path))?.[1] ??
           {links.map(([path, label, labelEn]) => (
             <a
               data-zh={label}
-              aria-current={Astro.url.pathname === url(path) ? 'page' : undefined}
+              aria-current={
+                Astro.url.pathname === url(path)
+                  ? 'page'
+                  : path === 'subjects/' && Astro.url.pathname.startsWith(url(path))
+                    ? 'location'
+                    : undefined
+              }
               href={url(path)}
             >
               {labelEn}
@@ -152,6 +175,15 @@ const titleZh = links.find(([path]) => Astro.url.pathname === url(path))?.[1] ??
         <span>
           © {new Date().getFullYear()}　{site.name}
         </span>
+        {subscriptions.length > 0 && (
+          <div class="feeds">
+            {subscriptions.map((feed) => (
+              <a href={feed.href} type="application/rss+xml" hreflang={feed.lang}>
+                RSS {feed.label}
+              </a>
+            ))}
+          </div>
+        )}
         <a href="#uiTop" data-zh={zh.backTop}>
           Back to top ↑
         </a>

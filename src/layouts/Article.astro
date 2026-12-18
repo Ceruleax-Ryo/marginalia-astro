@@ -7,6 +7,7 @@ import PostLanguage from '../components/PostLanguage.astro'
 import Site from './Site.astro'
 import '../styles/sidebar.css'
 import { type Post, link, english } from '../posts'
+import { subjectUrl } from '../subjects'
 import { site, url, day, serial, categoryKey, categoryEnglish } from '../site'
 interface Props {
   post: Post
@@ -73,7 +74,9 @@ const themes = [
       <a href={contents}>{t(zh.contents, 'Contents')}</a>
     </noscript>
     <span class="trail">
-      <span data-zh={categoryKey(category)}>{categoryEnglish(category)}</span>
+      <a href={subjectUrl(category)} data-zh={categoryKey(category)}>
+        {categoryEnglish(category)}
+      </a>
       <span class="crumb-separator">　/　</span>
       <span lang={lang}>{title}</span>
     </span>

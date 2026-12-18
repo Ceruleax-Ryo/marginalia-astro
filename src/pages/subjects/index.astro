@@ -1,0 +1,76 @@
+---
+import Site from '../../layouts/Site.astro'
+import * as zh from '../../locales/zh.mjs'
+import { subjects } from '../../subjects'
+const entries = await subjects()
+---
+
+<Site title="Subjects">
+  <div class="subhead">
+    <h1 data-zh={zh.subjects}>Subjects</h1>
+    <p data-zh={zh.subjectCount.replace('{count}', String(entries.length))}>
+      {entries.length} {entries.length === 1 ? 'subject' : 'subjects'}
+    </p>
+  </div>
+  {entries.length ? (
+    <ol>
+      {entries.map(({ key, name, href, description, translated, posts }, i) => (
+        <li>
+          <a href={href}>
+            <span class="index" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h2 data-zh={key}>{name}</h2>
+            <span class="count" data-zh={zh.postCount.replace('{count}', String(posts.length))}>
+              {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+            </span>
+            <p data-zh={translated}>{description}</p>
+          </a>
+        </li>
+      ))}
+    </ol>
+  ) : (
+    <p data-zh={zh.noPosts}>No posts yet.</p>
+  )}
+</Site>
+<style>
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--ink);
+  }
+  li + li {
+    border-top: 1px solid var(--rule);
+  }
+  a {
+    display: grid;
+    grid-template-columns: clamp(34px, 7vw, 80px) minmax(0, 1fr) auto;
+    align-items: baseline;
+    row-gap: 7px;
+    padding-block: 26px;
+  }
+  .index,
+  .count {
+    color: var(--blue);
+    font: 12px var(--measure);
+  }
+  .count {
+    margin-left: 10px;
+    color: var(--muted);
+  }
+  h2 {
+    font: 530 clamp(23px, 3vw, 29px)/1.2 var(--song);
+    overflow-wrap: anywhere;
+  }
+  p {
+    grid-column: 2/-1;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  a:hover h2 {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+</style>

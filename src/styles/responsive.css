@@ -1,4 +1,4 @@
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   header.wrap {
     flex-wrap: wrap;
     height: auto;
@@ -22,6 +22,13 @@
   header.wrap nav a:is([aria-current], :hover, :focus-visible)::after {
     bottom: -1px;
   }
+}
+@media (max-width: 370px) {
+  header.wrap nav {
+    font-size: clamp(10px, 3.38vw, 12px);
+  }
+}
+@media (max-width: 720px) {
   .tools .filters {
     flex-wrap: nowrap;
     gap: 0 clamp(10px, 4vw, 26px);

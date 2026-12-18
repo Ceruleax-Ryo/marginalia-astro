@@ -182,11 +182,27 @@ time {
   font-size: 20px;
 }
 footer.wrap {
+  flex-wrap: wrap;
+  gap: 14px;
   padding: 32px 0 40px;
   margin-top: 36px;
   border-top: 1px solid var(--ink);
   color: var(--muted);
   font: 13px var(--sans);
+}
+.feeds {
+  display: flex;
+  gap: 16px;
+  font: 12px var(--measure);
+}
+.feeds a {
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  footer.wrap .feeds {
+    order: 1;
+    width: 100%;
+  }
 }
 .subhead {
   margin: 58px 0;

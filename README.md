@@ -19,6 +19,8 @@ Chapter links sit in the margin on wide screens and fold into a drawer on phones
 
 Astro builds each post to static HTML. Fonts ship with the site, search runs in the browser, and the text, chapter links, and footnotes work without JavaScript.
 
+Browse [Subjects](https://ceruleax-ryo.github.io/marginalia-astro/subjects/) or subscribe to the [English RSS feed](https://ceruleax-ryo.github.io/marginalia-astro/en/rss.xml). Bilingual journals publish separate feeds for each language.
+
 ## Start a journal
 
 [Create a repository](https://github.com/Ceruleax-Ryo/marginalia-astro/generate), clone it, and open the project directory. Use Node.js 24.16 or a later 24.x release with npm.
@@ -56,7 +58,7 @@ npm run verify
 npm run preview
 ```
 
-Serve the contents of `dist/` on any static host. To publish a copy on GitHub Pages, [enable the workflow for your repository](docs/deployment.md#github-pages-project-site). The [deployment guide](docs/deployment.md) also covers custom domains and 1Panel.
+Set `SITE_URL` to your public origin before building to enable RSS and canonical links. Serve the contents of `dist/` on any static host. To publish a copy on GitHub Pages, [enable the workflow for your repository](docs/deployment.md#github-pages-project-site). The [deployment guide](docs/deployment.md) also covers custom domains and 1Panel.
 
 ## Design notes
 

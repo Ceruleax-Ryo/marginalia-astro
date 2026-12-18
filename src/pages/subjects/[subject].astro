@@ -1,0 +1,48 @@
+---
+import Site from '../../layouts/Site.astro'
+import Row from '../../components/Row.astro'
+import * as zh from '../../locales/zh.mjs'
+import { subjects } from '../../subjects'
+import { url } from '../../site'
+
+export async function getStaticPaths() {
+  return (await subjects()).map((subject) => ({
+    params: { subject: subject.slug },
+    props: subject,
+  }))
+}
+const { name, key, description, translated, posts } = Astro.props
+---
+
+<Site title={name} localizedTitle={key} description={description}>
+  <div class="subhead">
+    <a class="blue" href={url('subjects/')} data-zh={zh.backToSubjects}>
+      ← All subjects
+    </a>
+    <h1 data-zh={key}>{name}</h1>
+    <p data-zh={translated}>{description}</p>
+  </div>
+  <section>
+    <h2 class="year" data-zh={zh.postCount.replace('{count}', String(posts.length))}>
+      {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+    </h2>
+    {posts.map((post) => (
+      <Row post={post} />
+    ))}
+  </section>
+</Site>
+<style>
+  .subhead {
+    overflow-wrap: anywhere;
+  }
+  .subhead a {
+    display: inline-block;
+    font: 14px var(--sans);
+    margin-bottom: 20px;
+    color: var(--blue);
+  }
+  .subhead a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

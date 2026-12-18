@@ -6,6 +6,7 @@ import { basename, join, resolve } from 'node:path'
 export default async function setup() {
   process.env.LOCAL_POSTS = 'false'
   process.env.BASE_PATH = '/journal/'
+  process.env.SITE_URL = 'https://example.org'
   process.env.ASTRO_TELEMETRY_DISABLED = '1'
   mkdirSync('.astro', { recursive: true })
   const root = mkdtempSync(resolve('.astro/test-site-'))

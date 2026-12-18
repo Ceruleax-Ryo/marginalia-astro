@@ -19,6 +19,12 @@ An article at `src/content/posts/en/field-notes.md` is published at `/en/field-n
 
 The [content schema](../src/content.config.ts) checks frontmatter at build time. Drafts committed to a public repository are still visible in its source.
 
+## Subjects
+
+The Subjects index groups published posts by `category`, using the same labels as the Contents filters. For example, `category: Field Notes` creates `subjects/field-notes/`. Each language edition counts as a separate post. A subject disappears when its last published post is removed or marked as a draft.
+
+Edit the introductions in [`src/subjects.ts`](../src/subjects.ts) to give a subject its own description. New categories get a short default introduction. Keep category spelling consistent so each name has a distinct URL.
+
 ## Chapters, notes, and figures
 
 Use `##` for a chapter. A footnote marker such as `[^paper]` links to a definition at the end of the post.

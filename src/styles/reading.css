@@ -293,7 +293,7 @@ html:has(dialog[open]) {
   header.wrap {
     view-transition-name: masthead;
   }
-  header nav a[aria-current='page']::after {
+  header nav a[aria-current]::after {
     view-transition-name: current-page;
   }
   ::view-transition-group(current-page) {
