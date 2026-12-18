@@ -18,6 +18,8 @@ function render(next: Preference) {
   mode = next
   const locale = resolveLanguage(mode, navigator.language)
   en = locale === 'en'
+  // Site.astro repeats the first half of this swap in an inline script so a
+  // saved Chinese preference paints before the bundle arrives. Keep in sync.
   root.dataset.ui = locale
   // Only explicitly marked interface strings participate in translation.
   root.lang = en ? 'en' : 'zh-CN'

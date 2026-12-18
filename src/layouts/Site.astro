@@ -26,9 +26,26 @@ interface Props {
   alternate?: string
   localizedTitle?: string
   notFound?: boolean
+  published?: Date
 }
-const { title, en, reading, cover, description, canonical, alternate, localizedTitle, notFound } =
-  Astro.props
+const {
+  title,
+  en,
+  reading,
+  cover,
+  description,
+  canonical,
+  alternate,
+  localizedTitle,
+  notFound,
+  published,
+} = Astro.props
+const blurb = description || (reading ? title : site.subtitleEn)
+// Keep this key identical to the one in scripts/language.ts.
+const uiKey =
+  import.meta.env.BASE_URL === '/'
+    ? 'marginalia:ui'
+    : 'marginalia:' + import.meta.env.BASE_URL + ':ui'
 const subscriptions = Astro.site || import.meta.env.DEV ? await feeds() : []
 const links = [
   ['contents/', zh.contents, 'Contents'],
@@ -50,21 +67,59 @@ const titleZh =
     <meta name="theme-color" content="#fafaf9" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
-    <script is:inline>
-      // Select the saved palette before the first paint, even on a slow connection.
+    <script is:inline define:vars={{ uiKey }}>
+      // Select the saved palette and interface language before the first paint, even on a slow connection.
       try {
         if (localStorage.getItem('marginalia:rail') === 'compact')
           document.documentElement.dataset.rail = 'compact'
         const mode = localStorage.getItem('marginalia:theme')
         if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode
+        // Any other saved value follows the system palette, as scripts/theme.ts does.
+        if (
+          mode === 'dark' ||
+          (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        )
+          document.querySelector('meta[name="theme-color"]').content = '#15171b'
+        const ui = localStorage.getItem(uiKey)
+        document.documentElement.dataset.ui =
+          ui === 'zh' || ui === 'en' ? ui : /^zh(?:-|$)/i.test(navigator.language) ? 'zh' : 'en'
       } catch {}
     </script>
     <title
       lang={reading ? (en ? 'en' : 'zh-CN') : undefined}
       data-zh={!reading && !cover ? titleZh + ' · ' + site.name : undefined}
     >{cover ? site.name : title + ' · ' + site.name}</title>
-    <meta name="description" content={description || (reading ? title : site.subtitleEn)} />
+    <meta name="description" content={blurb} />
     {notFound && <meta name="robots" content="noindex" />}
+    {!notFound && (
+      <>
+        <meta property="og:title" content={title} />
+        <meta property="og:site_name" content={site.name} />
+        <meta property="og:type" content={reading ? 'article' : 'website'} />
+        <meta property="og:description" content={blurb} />
+        <meta property="og:locale" content={reading && !en ? 'zh_CN' : 'en_US'} />
+        {published && <meta property="article:published_time" content={published.toISOString()} />}
+        {published && <meta property="article:author" content={site.owner} />}
+        {alternate && <meta property="og:locale:alternate" content={en ? 'zh_CN' : 'en_US'} />}
+        {Astro.site && (
+          <>
+            <meta
+              property="og:url"
+              content={new URL(canonical || Astro.url.pathname, Astro.site).href}
+            />
+            <meta property="og:image" content={new URL(url('og.png'), Astro.site).href} />
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="630" />
+            <meta
+              property="og:image:alt"
+              content="Blue curves tracing the field of a magnetic dipole around a tilted sphere."
+            />
+            <link rel="sitemap" type="application/xml" href={url('sitemap.xml')} />
+          </>
+        )}
+        <meta name="twitter:card" content={Astro.site ? 'summary_large_image' : 'summary'} />
+      </>
+    )}
     {subscriptions.map((feed) => (
       <link
         rel="alternate"
@@ -234,6 +289,35 @@ const titleZh =
       </div>
       <div id="uiResults"></div>
     </dialog>
+    <script define:vars={{ uiKey }}>
+      // Mirror the first half of render() in scripts/language.ts, so a saved Chinese
+      // preference localizes the interface before the script bundle arrives. Keep in sync.
+      try {
+        const saved = localStorage.getItem(uiKey)
+        const mode = saved === 'zh' || saved === 'en' ? saved : 'auto'
+        const locale =
+          mode === 'auto' ? (/^zh(?:-|$)/i.test(navigator.language) ? 'zh' : 'en') : mode
+        if (locale === 'zh') {
+          const root = document.documentElement
+          root.dataset.ui = 'zh'
+          root.lang = 'zh-CN'
+          document.querySelectorAll('[data-zh]').forEach((node) => {
+            node.dataset.en ??= node.textContent?.trim() ?? ''
+            node.textContent = node.dataset.zh
+            if (node.hasAttribute('lang')) node.lang = 'zh-CN'
+          })
+          document.querySelectorAll('[data-label-zh]').forEach((node) => {
+            node.dataset.labelEn ??= node.getAttribute('aria-label') ?? ''
+            node.setAttribute('aria-label', node.dataset.labelZh)
+            if (node.hasAttribute('title')) node.setAttribute('title', node.dataset.labelZh)
+            if (node instanceof HTMLInputElement && node.dataset.placeholderZh) {
+              node.dataset.placeholderEn ??= node.placeholder
+              node.placeholder = node.dataset.placeholderZh
+            }
+          })
+        }
+      } catch {}
+    </script>
     <script src="../scripts/site.ts"></script>
   </body>
 </html>

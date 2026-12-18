@@ -17,7 +17,7 @@ Read [*The last line on the page*](https://ceruleax-ryo.github.io/marginalia-ast
 
 Chapter links sit in the margin on wide screens and fold into a drawer on phones. Readers can open a footnote in place, adjust the type size, or press `/` to search across essays. Bookmarks stay on the device.
 
-Astro builds each post to static HTML. Fonts ship with the site, search runs in the browser, and the text, chapter links, and footnotes work without JavaScript.
+Astro builds each post to static HTML. Fonts ship with the site, search runs in the browser, and the text, chapter links, and footnotes work without JavaScript. The search index holds every post's full text and downloads once, which stays quick into the low hundreds of posts.
 
 Open [Contents](https://ceruleax-ryo.github.io/marginalia-astro/contents/) to see all posts, browse by [subject](https://ceruleax-ryo.github.io/marginalia-astro/subjects/), or find a year in the [archive](https://ceruleax-ryo.github.io/marginalia-astro/archive/). Language and subject filters appear only when there is more than one choice.
 
@@ -32,7 +32,7 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Astro. Set your title, byline, and introduction in [`src/site.ts`](src/site.ts). Replace the [four sample posts](src/content/posts/en) whenever you're ready.
+Open the address printed by Astro. Set your title, byline, and introduction in [`src/site.ts`](src/site.ts), or copy [`.env.example`](.env.example) to `.env.local` and set them there. Replace the [four sample posts](src/content/posts/en) whenever you're ready.
 
 Save this as `src/content/posts/en/first-note.md`.
 
@@ -60,7 +60,7 @@ npm run verify
 npm run preview
 ```
 
-Set `SITE_URL` to your public origin before building to enable RSS and canonical links. Serve the contents of `dist/` on any static host. To publish a copy on GitHub Pages, [enable the workflow for your repository](docs/deployment.md#github-pages-project-site). The [deployment guide](docs/deployment.md) also covers custom domains and 1Panel.
+Set `SITE_URL` to your public origin before building to enable RSS, canonical links, the sitemap, and social preview cards. Serve the contents of `dist/` on any static host. To publish a copy on GitHub Pages, [enable the workflow for your repository](docs/deployment.md#github-pages-project-site). The [deployment guide](docs/deployment.md) also covers custom domains and 1Panel.
 
 ## Design notes
 

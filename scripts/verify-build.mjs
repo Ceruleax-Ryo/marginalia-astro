@@ -28,6 +28,23 @@ function checkPage(path) {
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
   const expected = config.site ? new URL(base + path, config.site).href : undefined
   assert.equal(canonical, expected, `Canonical URL on ${path}`)
+  if (config.site) {
+    assert.ok(html.includes('<meta property="og:title"'), `OG title on ${path}`)
+    assert.ok(
+      html.includes(`content="${new URL(base + 'og.png', config.site).href}"`),
+      `OG image on ${path}`,
+    )
+    assert.equal(
+      html.match(/<meta property="og:url" content="([^"]+)"/)?.[1],
+      canonical,
+      `OG URL on ${path}`,
+    )
+    assert.ok(html.includes('rel="sitemap"'), `Sitemap link on ${path}`)
+    assert.ok(
+      html.includes('name="twitter:card" content="summary_large_image"'),
+      `Twitter card on ${path}`,
+    )
+  }
   return html
 }
 
@@ -39,6 +56,8 @@ assert.deepEqual(
   [...missing.matchAll(/class="recent" href="([^"]+)"/g)].map((match) => match[1]),
   posts.slice(0, 3).map((post) => post.href),
 )
+assert.ok(!missing.includes('property="og:'), 'No social tags on the missing page')
+assert.ok(!missing.includes('rel="sitemap"'), 'No sitemap link on the missing page')
 
 for (const lang of feeds) {
   const xml = read(lang + '/rss.xml')
@@ -123,5 +142,23 @@ for (const { href, lang } of posts) {
 for (const [href, target] of editions) {
   assert.equal(editions.get(target), href, `Missing return link from ${target}`)
 }
+const map = read('sitemap.xml')
+if (config.site) {
+  const absolute = (path) => new URL(path, config.site).href
+  const locs = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
+  const pages = [
+    ...new Set([
+      ...sections.map((path) => absolute(base + path)),
+      ...[...subjects.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => absolute(href)),
+      ...posts.map((post) => absolute(post.href)),
+    ]),
+  ].sort()
+  assert.deepEqual(locs.sort(), pages, 'Sitemap entries')
+  for (const post of posts)
+    assert.ok(map.includes(`<lastmod>${post.date}</lastmod>`), `Sitemap date for ${post.href}`)
+} else {
+  assert.ok(map.includes('<urlset'), 'A valid, empty sitemap without a public origin')
+}
 assert.ok(existsSync('dist/favicon.svg'))
+assert.ok(existsSync('dist/og.png'), 'Social preview card')
 console.log(`Verified ${sections.length} sections and ${posts.length} posts under ${base}`)

@@ -28,6 +28,8 @@ export function prepareIndex(entries: SearchEntry[]) {
 
 type Index = ReturnType<typeof prepareIndex>
 
+// A linear scan over the full index, which downloads once on first search. It
+// stays quick for a personal journal into the low hundreds of posts.
 export function search(index: Index, query: string) {
   const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))]
   if (!terms.length) return { terms, matches: index }
@@ -48,6 +50,9 @@ export function search(index: Index, query: string) {
 }
 
 export function excerpt(hit: Index[number], terms: string[]) {
+  // Offsets come from the lowercased text, so a letter that grows when
+  // lowercased (İ) can shift the excerpt by a code point. The supported
+  // languages, Chinese and English, have no such letters.
   for (const term of terms) {
     const at = hit.lowerText.indexOf(term)
     if (at < 0) continue

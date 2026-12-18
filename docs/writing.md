@@ -49,6 +49,8 @@ The [sample essay](../src/content/posts/en/spacing.mdx) pairs the figure with a 
 
 English is the default interface language. Readers can select Chinese or follow their browser’s language from the globe menu. Changing the interface leaves the article in its original language.
 
+The interface ships in English in the HTML and switches as soon as the page’s scripts load, so a saved preference appears almost immediately. Without JavaScript, or on a first visit from a browser set to Chinese, the interface stays in English; article text always stays in its own language. A static site cannot ask the server for the reader’s language.
+
 To publish a Chinese edition of `en/field-notes`, create `src/content/posts/zh/field-notes.md`. Give it a new number and add `translationOf: en/field-notes` to that edition only. Once both editions are published, Marginalia generates reciprocal links and `hreflang` metadata. Each edition has its own URL and bookmark.
 
 ## Keeping personal writing separate

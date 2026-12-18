@@ -1,5 +1,10 @@
 import { existsSync } from 'node:fs'
 import { loadEnvFile } from 'node:process'
+// The exact version of @astrojs/markdown-remark is deliberate: this config and
+// Astro's own Markdown pipeline must share one unified instance, or the
+// articleMetadata plugin below would not run on compiled Markdown and MDX.
+// After upgrading Astro, run `npm ls @astrojs/markdown-remark` and repin this
+// dependency to the single version Astro resolves to.
 import { unified } from '@astrojs/markdown-remark'
 import { defineConfig } from 'astro/config'
 import { articleMetadata } from './src/article-metadata.mjs'
