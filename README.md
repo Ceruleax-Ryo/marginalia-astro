@@ -4,14 +4,11 @@ An Astro journal template for long-form essays, reading notes, and interactive f
 
 [Live demo](https://ceruleax-ryo.github.io/marginalia-astro/) · [Use this template](https://github.com/Ceruleax-Ryo/marginalia-astro/generate) · [Writing guide](docs/writing.md) · [Deployment](docs/deployment.md)
 
-<a href="https://ceruleax-ryo.github.io/marginalia-astro/en/spacing/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/article-dark.png">
-    <img src="docs/images/article-light.png" alt="The space between letters, with a chapter list, a reading progress scale, and an interactive letter-spacing diagram." width="100%">
-  </picture>
+<a href="https://ceruleax-ryo.github.io/marginalia-astro/en/margin/">
+  <img src="docs/images/article.png" alt="A pencil in the margin, with the chapter sidebar open on the left and a reading progress scale on the right." width="100%">
 </a>
 
-In [*The space between letters*](https://ceruleax-ryo.github.io/marginalia-astro/en/spacing/), increase the spacing by one pixel. The first letter stays put. The last moves five pixels. The [MDX source](src/content/posts/en/spacing.mdx) shows how to place a working example between two paragraphs.
+Read [*A pencil in the margin*](https://ceruleax-ryo.github.io/marginalia-astro/en/margin/) or try the interactive diagram in [*The space between letters*](https://ceruleax-ryo.github.io/marginalia-astro/en/spacing/). The [MDX source](src/content/posts/en/spacing.mdx) shows how to place a working example between two paragraphs.
 
 ## Reading in Marginalia
 
