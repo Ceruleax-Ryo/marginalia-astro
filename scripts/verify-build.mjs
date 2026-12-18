@@ -6,7 +6,9 @@ import config from '../astro.config.mjs'
 const base = config.base.replace(/\/$/, '') + '/'
 const read = (path) => readFileSync(join('dist', path), 'utf8')
 const posts = JSON.parse(read('search.json'))
-const sections = ['', 'contents/', 'subjects/', 'archive/', 'saved/', 'about/']
+const primary = ['contents/', 'saved/', 'about/']
+const views = ['contents/', 'subjects/', 'archive/']
+const sections = [...new Set(['', ...primary, ...views])]
 const contents = read('contents/index.html')
 const feeds = config.site ? [...new Set(posts.map((post) => post.lang.split('-')[0]))].sort() : []
 
@@ -49,32 +51,46 @@ for (const lang of feeds) {
   if (lang === feeds[0]) assert.equal(read('rss.xml'), xml)
 }
 
-const subjects = read('subjects/index.html').match(/<main\b[^>]*>(.*?)<\/main>/s)[1]
+const subjects = read('subjects/index.html').match(/<ol\b[^>]*>(.*?)<\/ol>/s)?.[1] ?? ''
 const grouped = []
 for (const [, href] of subjects.matchAll(/<a href="([^"]+)"/g)) {
   assert.ok(href.startsWith(base + 'subjects/'))
   const page = checkPage(href.slice(base.length))
+  checkNavigation(page, href.slice(base.length))
   const entries = [...page.matchAll(/<a [^>]*href="([^"]+)" data-id=/g)]
   assert.ok(entries.length > 0, href)
   for (const [, path] of entries) grouped.push(path)
 }
 assert.deepEqual(grouped.sort(), posts.map((post) => post.href).sort())
 
-for (const path of sections) {
-  const nav = checkPage(path).match(/<nav\b[^>]*>(.*?)<\/nav>/s)?.[1]
-  assert.ok(nav, `Missing navigation on ${path}`)
-  const anchors = nav.match(/<a\b[^>]*>/g) ?? []
+function checkNavigation(html, path) {
+  const menus = [...html.matchAll(/<nav\b[^>]*>(.*?)<\/nav>/gs)]
+  const browsing = views.some((view) => path.startsWith(view))
+  const expected = browsing ? [primary, views] : [primary]
   assert.deepEqual(
-    anchors.map((a) => a.match(/href="([^"]*)"/)?.[1]),
-    sections.map((s) => base + s),
+    menus.map(([, menu]) =>
+      [...menu.matchAll(/<a\b[^>]*>/g)].map(([tag]) => [
+        tag.match(/href="([^"]*)"/)?.[1],
+        tag.match(/aria-current="([^"]*)"/)?.[1],
+      ]),
+    ),
+    expected.map((links) =>
+      links.map((link) => {
+        const parent = links === primary ? browsing && link === 'contents/' : path.startsWith(link)
+        return [base + link, path === link ? 'page' : parent ? 'location' : undefined]
+      }),
+    ),
+    `Navigation on ${path}`,
   )
-  const active = anchors.filter((a) => a.includes('aria-current="page"'))
-  assert.equal(active.length, 1, `Active navigation on ${path}`)
-  assert.ok(active[0].includes(`href="${base + path}"`))
 }
+for (const path of sections) checkNavigation(checkPage(path), path)
+checkNavigation(missing, '404.html')
 
 const editions = new Map()
 const languages = new Map(posts.map((post) => [post.href, post.lang]))
+assert.equal(contents.includes('id="post-language"'), new Set(languages.values()).size > 1)
+const topics = new Set([...contents.matchAll(/data-category="([^"]+)"/g)].map((m) => m[1]))
+assert.equal(contents.includes('id="post-topic"'), topics.size > 1)
 const alternateUrl = (path) => (config.site ? new URL(path, config.site).href : path)
 const rows = contents.match(/<a\b[^>]*\bdata-id="[^"]+"[^>]*>/g) ?? []
 for (const { href, lang } of posts) {

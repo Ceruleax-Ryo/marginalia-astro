@@ -12,6 +12,7 @@ test('a missing nested URL keeps navigation and search under the project path', 
     '/journal/contents/',
   )
   await expect(page.locator('.recent')).toHaveCount(2)
+  await expect(page.locator('main a[href="/journal/contents/"]')).toHaveCount(1)
   await expect(page.locator('.recent').first()).toHaveAttribute('href', '/journal/zh/spacing/')
   await page.keyboard.press('/')
   await page.getByRole('searchbox').fill('needle')
@@ -21,6 +22,23 @@ test('a missing nested URL keeps navigation and search under the project path', 
   )
 })
 
+test('filters stay in sync between desktop and mobile views', async ({ page }) => {
+  await page.goto('contents/')
+  await page.getByRole('group', { name: 'Post language' }).getByText('English').click()
+  await expect(page.locator('#count')).toHaveText('01')
+  await expect(page.locator('.entry:visible')).toHaveAttribute('lang', 'en')
+  await page.setViewportSize({ width: 320, height: 700 })
+  const language = page.getByRole('combobox', { name: 'Post language' })
+  await expect(language).toHaveValue('en')
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect(language).toBeFocused()
+  await expect(page.locator('.entry:visible')).toHaveCount(2)
+  await page.getByRole('combobox', { name: 'Subject' }).selectOption({ label: 'Design' })
+  await expect(page.locator('.entry:visible')).toHaveCount(1)
+  await page.reload()
+  await expect(page.locator('#count')).toHaveText('01')
+})
+
 test('subjects link the index, article list and reader without exposing drafts', async ({
   page,
 }) => {
@@ -28,6 +46,8 @@ test('subjects link the index, article list and reader without exposing drafts',
   await expect(page.locator('main h2')).toHaveText(['Design', 'Essay'])
   await page.getByRole('link', { name: /Design.*1 post/ }).click()
   await expect(page).toHaveURL(/\/journal\/subjects\/design\/$/)
+  await expect(page.locator('header nav [aria-current="location"]')).toHaveText('Contents')
+  await expect(page.locator('main nav [aria-current="location"]')).toHaveText('Subjects')
   await expect(page.locator('main .entry')).toHaveCount(1)
   await page.locator('main .entry').click()
   await expect(page.locator('.trail a')).toHaveAttribute('href', '/journal/subjects/design/')
@@ -127,6 +147,18 @@ test('the cover respects reduced motion and remembers a manual pause', async ({ 
 
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+  test('all browsing views and the home link work on mobile', async ({ page }) => {
+    await page.goto('contents/')
+    await expect(page.locator('header nav a')).toHaveText(['Contents', 'Saved', 'About'])
+    await expect(page.locator('.tools')).toBeHidden()
+    const views = page.getByRole('navigation', { name: 'Browse posts' })
+    for (const name of ['Archive', 'Subjects', 'All posts']) {
+      await views.getByText(name).click()
+      await expect(views.locator('[aria-current="page"]')).toContainText(name)
+    }
+    await page.locator('header a.name').click()
+    await expect(page).toHaveURL(/\/journal\/$/)
+  })
   test('the cover renders a static field without playback controls', async ({ page }) => {
     await page.goto('./')
     const field = page.getByRole('img', { name: /magnetic field lines/ })
@@ -154,7 +186,7 @@ test.describe('English defaults', () => {
     await picker.click()
     await page.getByRole('button', { name: 'Chinese', exact: true }).click()
     await expect(html).toHaveAttribute('lang', 'zh-CN')
-    await expect(page.locator('nav a').first()).not.toHaveText('Home')
+    await expect(page.locator('header nav a').first()).not.toHaveText('Contents')
     await page.goto('contents/')
     await expect(html).toHaveAttribute('lang', 'zh-CN')
     await picker.click()
@@ -162,7 +194,8 @@ test.describe('English defaults', () => {
       .locator('#uiLanguageList')
       .getByRole('button', { name: 'English', exact: true })
       .click()
-    await expect(page.getByRole('link', { name: 'Home', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Contents', exact: true })).toBeVisible()
+    await expect(page.locator('#count')).toHaveText('02')
     await page.reload()
     await expect(html).toHaveAttribute('lang', 'en')
     await picker.click()

@@ -1,0 +1,75 @@
+---
+import * as zh from '../locales/zh.mjs'
+import { published } from '../posts'
+import { url } from '../site'
+
+interface Props {
+  total?: number
+}
+const total = Astro.props.total ?? (await published()).length
+const views = [
+  ['contents/', 'All posts', zh.allPosts],
+  ['subjects/', 'Subjects', zh.subjects],
+  ['archive/', 'Archive', zh.archive],
+]
+const current = Astro.url.pathname
+---
+
+<div class="mast browse">
+  <h1 data-zh={zh.contents}>Contents</h1>
+  <nav aria-label="Browse posts" data-label-zh={zh.browsePosts}>
+    {views.map(([path, label, translation]) => (
+      <a
+        href={url(path)}
+        aria-current={
+          current === url(path) ? 'page' : current.startsWith(url(path)) ? 'location' : undefined
+        }
+      >
+        <span data-zh={translation}>{label}</span>
+        {path === 'contents/' && (
+          <sup id="count" aria-live="polite">
+            {String(total).padStart(2, '0')}
+          </sup>
+        )}
+      </a>
+    ))}
+  </nav>
+</div>
+
+<style>
+  .browse {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--ink);
+  }
+  nav {
+    align-items: baseline;
+    gap: clamp(18px, 4vw, 32px);
+  }
+  nav a {
+    white-space: nowrap;
+  }
+  sup {
+    display: inline-block;
+    margin-left: 5px;
+    font: 11px var(--measure);
+    color: inherit;
+  }
+  @media (max-width: 580px) {
+    .browse {
+      padding-bottom: 0;
+    }
+    nav {
+      width: 100%;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    nav a:is([aria-current], :hover, :focus-visible)::after {
+      bottom: -1px;
+    }
+  }
+</style>

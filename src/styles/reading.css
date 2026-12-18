@@ -55,7 +55,7 @@ article:lang(en) .part blockquote {
   font-style: italic;
   font-weight: 440;
 }
-.entry:lang(en) .info h3 {
+.entry:lang(en) .entry-title {
   letter-spacing: -0.018em;
   font-weight: 500;
 }
@@ -89,7 +89,6 @@ article:lang(en) .footnotes li p {
 .folio > span,
 .num,
 .end,
-.tools span,
 .part > h2::before,
 #uiPin,
 .progress-value,

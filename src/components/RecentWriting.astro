@@ -2,6 +2,10 @@
 import * as zh from '../locales/zh.mjs'
 import { published, link, english } from '../posts'
 import { url, day } from '../site'
+interface Props {
+  showAll?: boolean
+}
+const { showAll = true } = Astro.props
 const recent = (await published()).slice(0, 3)
 ---
 
@@ -14,9 +18,11 @@ const recent = (await published()).slice(0, 3)
           Recent writing
         </i>
       </h2>
-      <a href={url('contents/')}>
-        <span data-zh={zh.allPosts}>All posts</span> <span aria-hidden="true">→</span>
-      </a>
+      {showAll && (
+        <a href={url('contents/')}>
+          <span data-zh={zh.allPosts}>All posts</span> <span aria-hidden="true">→</span>
+        </a>
+      )}
     </div>
     {recent.map((post) => (
       <a class="recent" href={link(post)}>

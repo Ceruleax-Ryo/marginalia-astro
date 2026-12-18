@@ -31,13 +31,12 @@ const { title, en, reading, cover, description, canonical, alternate, localizedT
   Astro.props
 const subscriptions = Astro.site || import.meta.env.DEV ? await feeds() : []
 const links = [
-  ['', zh.home, 'Home'],
   ['contents/', zh.contents, 'Contents'],
-  ['subjects/', zh.subjects, 'Subjects'],
-  ['archive/', zh.archive, 'Archive'],
   ['saved/', zh.saved, 'Saved'],
   ['about/', zh.about, 'About'],
 ]
+const inContents =
+  Astro.url.pathname.startsWith(url('subjects/')) || Astro.url.pathname === url('archive/')
 const search = 'Search articles'
 const titleZh =
   localizedTitle ?? links.find(([path]) => Astro.url.pathname === url(path))?.[1] ?? title
@@ -97,8 +96,7 @@ const titleZh =
         .js,
         #uiSearch,
         .toolsR,
-        .filters,
-        .views,
+        .tools,
         #uiScale,
         .control,
         .copy,
@@ -133,7 +131,7 @@ const titleZh =
               aria-current={
                 Astro.url.pathname === url(path)
                   ? 'page'
-                  : path === 'subjects/' && Astro.url.pathname.startsWith(url(path))
+                  : path === 'contents/' && inContents
                     ? 'location'
                     : undefined
               }

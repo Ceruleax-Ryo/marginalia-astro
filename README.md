@@ -19,7 +19,9 @@ Chapter links sit in the margin on wide screens and fold into a drawer on phones
 
 Astro builds each post to static HTML. Fonts ship with the site, search runs in the browser, and the text, chapter links, and footnotes work without JavaScript.
 
-Browse [Subjects](https://ceruleax-ryo.github.io/marginalia-astro/subjects/) or subscribe to the [English RSS feed](https://ceruleax-ryo.github.io/marginalia-astro/en/rss.xml). Bilingual journals publish separate feeds for each language.
+Open [Contents](https://ceruleax-ryo.github.io/marginalia-astro/contents/) to see all posts, browse by [subject](https://ceruleax-ryo.github.io/marginalia-astro/subjects/), or find a year in the [archive](https://ceruleax-ryo.github.io/marginalia-astro/archive/). Language and subject filters appear only when there is more than one choice.
+
+Subscribe to the [English RSS feed](https://ceruleax-ryo.github.io/marginalia-astro/en/rss.xml). Bilingual journals publish separate feeds for each language.
 
 ## Start a journal
 

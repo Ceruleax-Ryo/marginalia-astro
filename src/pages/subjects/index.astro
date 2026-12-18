@@ -1,17 +1,13 @@
 ---
 import Site from '../../layouts/Site.astro'
+import ContentsNav from '../../components/ContentsNav.astro'
 import * as zh from '../../locales/zh.mjs'
 import { subjects } from '../../subjects'
 const entries = await subjects()
 ---
 
-<Site title="Subjects">
-  <div class="subhead">
-    <h1 data-zh={zh.subjects}>Subjects</h1>
-    <p data-zh={zh.subjectCount.replace('{count}', String(entries.length))}>
-      {entries.length} {entries.length === 1 ? 'subject' : 'subjects'}
-    </p>
-  </div>
+<Site title="Subjects" localizedTitle={zh.subjects}>
+  <ContentsNav />
   {entries.length ? (
     <ol>
       {entries.map(({ key, name, href, description, translated, posts }, i) => (
@@ -38,7 +34,6 @@ const entries = await subjects()
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 1px solid var(--ink);
   }
   li + li {
     border-top: 1px solid var(--rule);

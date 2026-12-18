@@ -102,7 +102,6 @@ header {
   padding-top: 5px;
   white-space: nowrap;
 }
-.tools span,
 footer span {
   font: 12px var(--mono);
   letter-spacing: 0.09em;

@@ -2,30 +2,22 @@
 import * as zh from '../locales/zh.mjs'
 import Site from '../layouts/Site.astro'
 import Row from '../components/Row.astro'
+import ContentsNav from '../components/ContentsNav.astro'
 import { published } from '../posts'
 const posts = await published()
 const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))]
 ---
 
-<Site title="Archive">
-  <div class="subhead">
-    <h1>
-      <span data-zh={zh.archive}>Archive</span>{' '}
-      <i class="secondary" lang="en" aria-hidden="true">
-        Archive
-      </i>
-    </h1>
-    <p data-zh={zh.archiveCount.replace('{count}', String(posts.length))}>
-      {posts.length} {posts.length === 1 ? 'post' : 'posts'} · Newest first
-    </p>
-  </div>
+<Site title="Archive" localizedTitle={zh.archive}>
+  <ContentsNav total={posts.length} />
+  {!posts.length && <p data-zh={zh.noPosts}>No posts yet.</p>}
   {years.map((y) => (
     <section>
       <h2 class="year">{y}</h2>
       {posts
         .filter((p) => p.data.date.getUTCFullYear() === y)
         .map((post) => (
-          <Row post={post} compact />
+          <Row post={post} heading="h3" compact />
         ))}
     </section>
   ))}

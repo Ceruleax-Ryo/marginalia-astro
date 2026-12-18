@@ -18,7 +18,6 @@
   width: 30px;
   height: 28px;
 }
-.subhead i,
 .about i {
   font: italic normal 0.74em/1 var(--roman);
   letter-spacing: -0.045em;
@@ -35,37 +34,22 @@
   border-bottom: 1px solid var(--rule);
   min-height: 64px;
   padding-block: 8px;
-  gap: 30px;
-}
-.tools h2 {
-  display: flex;
-  flex-shrink: 0;
-  align-items: baseline;
   gap: 12px;
-  font-size: 18px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-}
-.tools span {
-  font-size: 12px;
-  letter-spacing: 0.12em;
 }
 sup {
   color: var(--blue);
   font: 12px var(--mono);
   vertical-align: super;
 }
-.tools sup {
-  align-self: flex-start;
-  margin: 3px 0 0 -6px;
-}
 .filters {
+  min-width: 0;
   font: 14px var(--sans);
-  margin-left: auto;
   color: var(--muted);
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 40px;
+  gap: 0 32px;
+}
+.filter {
+  min-width: 0;
 }
 .fgroup {
   display: flex;
@@ -103,6 +87,7 @@ sup {
   pointer-events: none;
 }
 .views {
+  margin-left: auto;
   color: var(--muted);
 }
 .views button {
@@ -136,7 +121,7 @@ time,
 .info {
   padding-right: 26px;
 }
-.info h3 {
+.entry-title {
   font-weight: 600;
   letter-spacing: 0.025em;
   font-size: 21px;
@@ -178,7 +163,7 @@ time {
 .compact {
   padding: 18px 0;
 }
-.compact h3 {
+.compact .entry-title {
   font-size: 20px;
 }
 footer.wrap {
@@ -253,29 +238,6 @@ dialog {
     grid-template-columns: 12% minmax(0, 1fr) 16% 4%;
   }
 }
-@media (max-width: 960px) {
-  .tools {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 8px;
-    padding: 6px 0 8px;
-  }
-  .tools h2 {
-    font-size: 16px;
-  }
-  .tools span {
-    font-size: 11px;
-  }
-  .filters {
-    margin: 0;
-    grid-row: 2;
-    grid-column: 1/-1;
-    justify-content: flex-start;
-  }
-  .views {
-    justify-self: end;
-  }
-}
 @media (max-width: 760px) {
   .wrap {
     width: 89%;
@@ -318,7 +280,7 @@ dialog {
     font-size: 14px;
     text-align: left;
   }
-  .info h3 {
+  .entry-title {
     font-size: 22px;
   }
   .num,
@@ -335,7 +297,7 @@ dialog {
   .compact {
     row-gap: 7px;
   }
-  .compact h3 {
+  .compact .entry-title {
     font-size: 18px;
   }
   .about {

@@ -461,9 +461,6 @@ article:focus {
     font-size: 13px;
     padding-bottom: 50px;
   }
-  .tools h2 {
-    gap: 9px;
-  }
   .mast {
     padding: 34px 0 30px;
   }
@@ -479,12 +476,6 @@ article:focus {
   }
 }
 @media (max-width: 360px) {
-  .tools h2 {
-    font-size: 15px;
-  }
-  .tools span {
-    font-size: 10px;
-  }
   .mast p {
     font-size: 13px;
   }

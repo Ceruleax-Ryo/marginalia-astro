@@ -26,12 +26,12 @@
   .recent time {
     transition: color var(--move);
   }
-  .entry h3 {
+  .entry-title {
     background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
     transition: background-size 280ms var(--ease-out);
   }
   @media (hover: hover) {
-    .entry:is(:hover, :focus-visible) h3 {
+    .entry:is(:hover, :focus-visible) .entry-title {
       background-size: 100% 1px;
     }
     .entry:is(:hover, :focus-visible) .arrow {

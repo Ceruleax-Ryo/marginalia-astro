@@ -1,6 +1,7 @@
 import { motion, rollNumber, selectionMarker } from './motion'
 
-const groups = Array.from(document.querySelectorAll<HTMLDivElement>('.fgroup'), (group) => ({
+const groups = Array.from(document.querySelectorAll<HTMLDivElement>('.filter'), (group) => ({
+  select: group.querySelector('select')!,
   buttons: group.querySelectorAll('button'),
   mark: selectionMarker('filter-mark'),
 }))
@@ -8,9 +9,9 @@ const rows = Array.from(document.querySelectorAll<HTMLElement>('#list .entry'))
 const count = document.querySelector('#count')!
 const none = document.querySelector<HTMLElement>('#none')!
 const modes = document.querySelectorAll<HTMLButtonElement>('[data-mode]')
-const language = document.querySelector<HTMLSelectElement>('#post-language')!
-const topic = document.querySelector<HTMLSelectElement>('#post-topic')!
-const reset = document.querySelector<HTMLButtonElement>('#reset-choice')!
+const language = document.querySelector<HTMLSelectElement>('#post-language')
+const topic = document.querySelector<HTMLSelectElement>('#post-topic')
+const reset = document.querySelector<HTMLButtonElement>('#reset-choice')
 const storageKey = 'marginalia:' + import.meta.env.BASE_URL + ':contents:filter'
 let lang = '',
   cat = '',
@@ -25,11 +26,12 @@ function restore() {
     const s = JSON.parse(sessionStorage.getItem(storageKey) || 'null')
     if (s) {
       lang =
-        [...language.options].some((option) => option.value === s.lang) &&
-        rows.some((row) => matchesLanguage(row, s.lang))
+        language &&
+        rows.some((row) => matchesLanguage(row, s.lang)) &&
+        [...language.options].some((choice) => choice.value === s.lang)
           ? s.lang
           : ''
-      cat = rows.some((row) => row.dataset.category === s.cat) ? s.cat : ''
+      cat = topic && rows.some((row) => row.dataset.category === s.cat) ? s.cat : ''
       compact = !!s.compact
     }
   } catch {}
@@ -44,17 +46,12 @@ function updateChoices() {
     rows.filter((row) => matchesLanguage(row, lang)).map((row) => row.dataset.category),
   )
   if (cat && !available.has(cat)) cat = ''
-  for (const option of language.options) {
-    option.disabled = !rows.some((row) => matchesLanguage(row, option.value))
-  }
-  for (const option of topic.options) {
+  for (const option of topic?.options ?? []) {
     option.disabled = !!option.value && !available.has(option.value)
   }
-  language.value = lang
-  topic.value = cat
-  language.classList.toggle('active', !!lang)
-  topic.classList.toggle('active', !!cat)
-  reset.hidden = !lang && !cat
+  if (language) language.value = lang
+  if (topic) topic.value = cat
+  if (reset) reset.hidden = !lang && !cat
   persist()
 }
 // The first row stays at the same top edge when only its padding changes.
@@ -75,11 +72,11 @@ function filter(animate = false) {
   })
   rollNumber(count, String(shown).padStart(2, '0'), moving)
   none.hidden = shown > 0
-  groups.forEach(({ buttons, mark }, groupIndex) => {
-    const select = groupIndex === 0 ? language : topic
+  groups.forEach(({ buttons, select, mark }) => {
+    select.classList.toggle('active', !!select.value)
     buttons.forEach((button, i) => {
       button.disabled = select.options[i].disabled
-      const selected = button.dataset.lang === lang || button.dataset.cat === cat
+      const selected = button.value === select.value
       button.setAttribute('aria-pressed', String(selected))
       if (selected) mark(button, moving)
     })
@@ -104,13 +101,13 @@ function filter(animate = false) {
     delay = Math.min(delay + 22, 88)
   })
 }
-groups.forEach(({ buttons }) =>
+groups.forEach(({ buttons, select }) =>
   buttons.forEach(
     (b) =>
       (b.onclick = () => {
         if (b.getAttribute('aria-pressed') === 'true') return
-        if ('lang' in b.dataset) lang = b.dataset.lang!
-        else cat = b.dataset.cat!
+        if (select === language) lang = b.value
+        else cat = b.value
         filter(true)
       }),
   ),
@@ -127,21 +124,23 @@ function refresh() {
   restore()
   filter()
 }
-language.addEventListener('change', () => {
+language?.addEventListener('change', () => {
   lang = language.value
   filter(true)
 })
-topic.addEventListener('change', () => {
+topic?.addEventListener('change', () => {
   cat = topic.value
   filter(true)
 })
 function clearFilters() {
   lang = cat = ''
   filter(true)
-  const target = language.getClientRects().length ? language : groups[0].buttons[0]
-  target.focus({ preventScroll: true })
+  const target = groups
+    .flatMap(({ select, buttons }) => [select, buttons[0]])
+    .find((control) => control.getClientRects().length)
+  target?.focus({ preventScroll: true })
 }
-reset.addEventListener('click', clearFilters)
+reset?.addEventListener('click', clearFilters)
 document.querySelector('#clear-filters')?.addEventListener('click', clearFilters)
 refresh()
 // Translated labels replace their child nodes.

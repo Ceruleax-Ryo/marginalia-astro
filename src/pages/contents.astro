@@ -2,101 +2,99 @@
 import * as zh from '../locales/zh.mjs'
 import Site from '../layouts/Site.astro'
 import Row from '../components/Row.astro'
-import Masthead from '../components/Masthead.astro'
-import { published } from '../posts'
+import ContentsNav from '../components/ContentsNav.astro'
+import { english, published } from '../posts'
 import { categoryKey, categoryEnglish } from '../site'
 const posts = await published()
 const categories = [...new Set(posts.map((p) => categoryKey(p.data.category)))]
 const languages = [
   { value: '', zh: zh.allLanguages, en: 'All languages' },
-  { value: 'en', zh: 'English', en: 'English', lang: 'en' },
+  { value: 'en', zh: 'English', en: 'English' },
   { value: 'zh-CN', zh: zh.chinese, en: 'Chinese' },
 ]
 if (posts.some((post) => post.edition))
   languages.push({ value: 'both', zh: zh.bilingual, en: 'Bilingual' })
 const topics = [
-  { value: '', zh: zh.allTopics, en: 'All topics' },
+  { value: '', zh: zh.allSubjects, en: 'All subjects' },
   ...categories.map((c) => ({ value: c, zh: c, en: categoryEnglish(c) })),
 ]
+const filters = [
+  {
+    id: 'post-language',
+    label: 'Post language',
+    translation: zh.postLanguage,
+    options: languages,
+    enabled: new Set(posts.map(english)).size > 1,
+  },
+  {
+    id: 'post-topic',
+    label: 'Subject',
+    translation: zh.subject,
+    options: topics,
+    enabled: categories.length > 1,
+  },
+].filter(({ enabled }) => enabled)
 ---
 
 <Site title="Contents">
-  <Masthead />
-  <div class="tools">
-    <h2>
-      <strong data-zh={zh.postIndex}>Contents</strong>{' '}
-      <span class="secondary" lang="en" aria-hidden="true">
-        CONTENTS
-      </span>
-      <sup id="count" aria-live="polite">
-        {String(posts.length).padStart(2, '0')}
-      </sup>
-    </h2>
-    <div class="filters" hidden={!posts.length}>
-      <div class="fgroup" role="group" aria-label="Post language" data-label-zh={zh.postLanguage}>
-        {languages.map((l) => (
-          <button
-            data-lang={l.value}
-            lang={l.lang}
-            aria-pressed={l.value === ''}
-            data-zh={l.lang ? undefined : l.zh}
-          >
-            {l.en}
-          </button>
-        ))}
-      </div>
-      <div class="fgroup" role="group" aria-label="Topic" data-label-zh={zh.topic}>
-        {topics.map((c) => (
-          <button data-cat={c.value} aria-pressed={c.value === ''} data-zh={c.zh}>
-            {c.en}
-          </button>
-        ))}
-      </div>
-      <label class="filter-choice">
-        <select id="post-language" aria-label="Post language" data-label-zh={zh.postLanguage}>
-          {languages.map((l) => (
-            <option value={l.value} lang={l.lang} data-zh={l.lang ? undefined : l.zh}>
-              {l.en}
-            </option>
+  <ContentsNav total={posts.length} />
+  {posts.length > 0 && (
+    <div class="tools">
+      {filters.length > 0 && (
+        <div class="filters">
+          {filters.map(({ id, label, translation, options }) => (
+            <div class="filter">
+              <div class="fgroup" role="group" aria-label={label} data-label-zh={translation}>
+                {options.map((option) => (
+                  <button
+                    value={option.value}
+                    aria-pressed={option.value === ''}
+                    data-zh={option.zh}
+                  >
+                    {option.en}
+                  </button>
+                ))}
+              </div>
+              <label class="filter-choice">
+                <select id={id} aria-label={label} data-label-zh={translation}>
+                  {options.map((option) => (
+                    <option value={option.value} data-zh={option.zh}>
+                      {option.en}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           ))}
-        </select>
-      </label>
-      <label class="filter-choice">
-        <select id="post-topic" aria-label="Topic" data-label-zh={zh.topic}>
-          {topics.map((c) => (
-            <option value={c.value} data-zh={c.zh}>
-              {c.en}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button id="reset-choice" data-zh={zh.reset} hidden>
-        Reset
-      </button>
+          <button id="reset-choice" data-zh={zh.reset} hidden>
+            Reset
+          </button>
+        </div>
+      )}
+      <div class="views">
+        <button
+          data-mode="full"
+          aria-label="Show summaries"
+          data-label-zh={zh.summaries}
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 18 16">
+            <path d="M1 2h16M1 5h11M1 10h16M1 13h11" />
+          </svg>
+        </button>
+        <button
+          data-mode="brief"
+          aria-label="Compact view"
+          data-label-zh={zh.compactView}
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 18 16">
+            <path d="M1 2h16M1 6h16M1 10h16M1 14h16" />
+          </svg>
+        </button>
+      </div>
     </div>
-    <div class="views">
-      <button
-        data-mode="full"
-        aria-label="Show summaries"
-        data-label-zh={zh.summaries}
-        aria-pressed="true"
-      >
-        <svg viewBox="0 0 18 16">
-          <path d="M1 2h16M1 5h11M1 10h16M1 13h11" />
-        </svg>
-      </button>
-      <button
-        data-mode="brief"
-        aria-label="Compact view"
-        data-label-zh={zh.compactView}
-        aria-pressed="false"
-      >
-        <svg viewBox="0 0 18 16">
-          <path d="M1 2h16M1 6h16M1 10h16M1 14h16" />
-        </svg>
-      </button>
-    </div>
-  </div>
+  )}
   <section aria-label="Posts" data-label-zh={zh.posts} id="list">
     {posts.map((post) => (
       <Row post={post} />

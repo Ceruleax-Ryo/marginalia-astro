@@ -5,8 +5,9 @@ import PostLanguage from './PostLanguage.astro'
 interface Props {
   post: Post
   compact?: boolean
+  heading?: 'h2' | 'h3'
 }
-const { post, compact } = Astro.props
+const { post, compact, heading: Heading = 'h2' } = Astro.props
 const p = post.data
 ---
 
@@ -20,7 +21,7 @@ const p = post.data
 >
   <span class="num">Nº {serial(p.number)}</span>
   <div class="info">
-    <h3>{p.title}</h3>
+    <Heading class="entry-title">{p.title}</Heading>
     <span class="category">
       <span lang="en" data-zh={categoryKey(p.category)}>
         {categoryEnglish(p.category)}
