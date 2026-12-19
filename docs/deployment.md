@@ -46,14 +46,14 @@ npm run preview
 
 The verifier checks the generated navigation, search paths, canonical links, language metadata, social preview tags, and the sitemap. The [CI workflow](../.github/workflows/ci.yml) tests both root and subdirectory builds.
 
-### Custom domain or 1Panel
+### Custom domain
 
 ```dotenv
 SITE_URL=https://example.org
 BASE_PATH=/
 ```
 
-Replace the example origin before building. Create a static site in 1Panel and upload the contents of `dist/` to its document root, preserving the directory structure. Keep the project source and environment files outside that directory.
+Replace the example origin before building, then serve the contents of `dist/` from your host's document root.
 
 ### GitHub Pages project site
 
