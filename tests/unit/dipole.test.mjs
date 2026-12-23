@@ -11,7 +11,9 @@ test('meridian field lines meet the sphere and reach their shell at the equator'
       .map((part) => part.split(' ').map(Number).slice(-2))
     const [x, y] = points[0]
     assert.ok(y < 0)
-    assert.ok(Math.abs(Math.hypot(x, y / Math.cos(inclination)) - radius) < 0.01)
+    // Each projected coordinate is rounded to the nearest tenth of a viewBox unit.
+    const tolerance = Math.hypot(0.05, 0.05 / Math.cos(inclination))
+    assert.ok(Math.abs(Math.hypot(x, y / Math.cos(inclination)) - radius) <= tolerance)
     assert.deepEqual(points.at(-1), [x, -y])
     assert.equal(Math.max(...points.map(([u]) => u)), shell)
   }

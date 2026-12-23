@@ -1,6 +1,7 @@
 // Optional Simplified Chinese translations. English is rendered at build time.
 export const greeting = '你好，我是 {name}。欢迎来读我的个人博客。'
 export const browsePosts = '浏览文章'
+export const skipArticle = '跳到正文'
 export const contents = '目录'
 export const subjects = '主题'
 export const postCount = '{count} 篇'

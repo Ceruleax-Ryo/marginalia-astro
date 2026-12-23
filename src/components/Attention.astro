@@ -51,23 +51,25 @@ const x = (n: number) => n * 50 + 25
   <span class="sr" role="status"></span>
 </figure>
 <script>
-  const keys = Array.from(document.querySelectorAll<HTMLButtonElement>('.glyphs button'))
-  const arcs = document.querySelectorAll<SVGGElement>('[data-arcs]')
-  const status = document.querySelector('.attention [role=status]')!
-  keys.forEach((key, index) =>
-    key.addEventListener('click', () => {
-      const target = Number(key.dataset.focus)
-      keys.forEach((button, i) => {
-        button.setAttribute('aria-pressed', String(i === index))
-        button.classList.toggle('key', i === target)
-        arcs[i].style.display = i === index ? '' : 'none'
-      })
-      status.textContent =
-        index === 0
-          ? 'The first word has no preceding context.'
-          : `“${key.textContent}” pays the most attention to “${keys[target].textContent}”.`
-    }),
-  )
+  document.querySelectorAll('.attention').forEach((figure) => {
+    const keys = Array.from(figure.querySelectorAll<HTMLButtonElement>('.glyphs button'))
+    const arcs = figure.querySelectorAll<SVGGElement>('[data-arcs]')
+    const status = figure.querySelector('[role=status]')!
+    keys.forEach((key, index) =>
+      key.addEventListener('click', () => {
+        const target = Number(key.dataset.focus)
+        keys.forEach((button, i) => {
+          button.setAttribute('aria-pressed', String(i === index))
+          button.classList.toggle('key', i === target)
+          arcs[i].style.display = i === index ? '' : 'none'
+        })
+        status.textContent =
+          index === 0
+            ? 'The first word has no preceding context.'
+            : `“${key.textContent}” pays the most attention to “${keys[target].textContent}”.`
+      }),
+    )
+  })
 </script>
 <style>
   .plot {

@@ -16,7 +16,7 @@ const K = Math.min((WIDTH - 2 * PAD) / VIEW, (HEIGHT - 2 * PAD) / 420)
 const CW = WIDTH * SUPER
 const CH = HEIGHT * SUPER
 
-// Light-scheme values of the tokens in styles/theme.css and styles/cover.css.
+// Light-scheme values of the tokens in styles/theme.css and styles/dipole.css.
 const PAPER = [0xfa, 0xfa, 0xf9]
 const PLOT = [0xda, 0xe6, 0xff]
 const BLUE = [0x21, 0x56, 0xcd]

@@ -10,6 +10,7 @@
   body.read {
     background: white;
   }
+  .skip-article,
   .readerbar,
   .neighbors,
   #uiScale,

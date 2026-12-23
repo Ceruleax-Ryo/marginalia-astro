@@ -15,7 +15,7 @@ export function fieldLine(shell: number, azimuth: number) {
   }
 
   // Fit each quadratic through the exact midpoint to keep the SVG compact.
-  const pair = (x: number, y: number) => x.toFixed(2) + ' ' + y.toFixed(2)
+  const pair = (x: number, y: number) => x.toFixed(1) + ' ' + y.toFixed(1)
   const segments = 16
   const step = (Math.PI - 2 * start) / segments
   let [x, y] = project(start)

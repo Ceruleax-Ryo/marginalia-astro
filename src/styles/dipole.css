@@ -1,0 +1,94 @@
+.dipole {
+  --pole: var(--ink);
+  margin: clamp(20px, 4vh, 56px) auto 0;
+  width: min(100%, clamp(462px, 66vh, 628px));
+}
+.field {
+  color: var(--blue);
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}
+@supports (color: light-dark(red, blue)) {
+  .field {
+    color: light-dark(#2156cd, #84adff);
+    --pole: light-dark(#0b2972, #d4faff);
+  }
+}
+.field text {
+  font: italic 19px var(--roman);
+}
+.pulse {
+  stroke: var(--pole);
+  animation: trace linear infinite paused;
+}
+@media screen {
+  .dipole[data-playing] .pulse {
+    animation-play-state: running;
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+.dipole figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font: 11px var(--mono);
+  min-height: 40px;
+  white-space: nowrap;
+  gap: 8px;
+}
+.dipole i {
+  font: italic 17px/1.3 var(--roman);
+  padding-left: 12px;
+  margin-left: 12px;
+  border-left: 1px solid var(--rule);
+  vertical-align: middle;
+}
+.motion {
+  width: 36px;
+  height: 40px;
+  border-radius: 50%;
+}
+.motion:hover {
+  background: var(--highlight);
+}
+.motion svg {
+  vertical-align: middle;
+}
+.motion.paused .pause,
+.motion:not(.paused) .play {
+  display: none;
+}
+@media (max-width: 420px) {
+  .dipole {
+    width: 106%;
+    margin-inline: -3%;
+  }
+  .field text {
+    font-size: 23px;
+  }
+  .field {
+    stroke-width: 1.35;
+  }
+  .dipole i {
+    font-size: 16px;
+    padding-left: 8px;
+    margin-left: 8px;
+  }
+  .dipole figcaption {
+    gap: 2px;
+  }
+}
+@media print {
+  .motion {
+    display: none;
+  }
+}

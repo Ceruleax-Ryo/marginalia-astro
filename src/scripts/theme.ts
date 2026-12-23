@@ -34,7 +34,6 @@ function applyTheme() {
     header.title = label
     header.setAttribute('aria-label', label)
   }
-  window.dispatchEvent(new Event('theme-change'))
   choices.forEach((button) =>
     button.setAttribute('aria-pressed', String(button.dataset.themeChoice === mode)),
   )

@@ -5,6 +5,8 @@ import ThemeIcon from '../components/ThemeIcon.astro'
 import LanguagePicker from '../components/LanguagePicker.astro'
 import PostLanguage from '../components/PostLanguage.astro'
 import Site from './Site.astro'
+import '../styles/article.css'
+import '../styles/editorial.css'
 import '../styles/sidebar.css'
 import { type Post, link, english } from '../posts'
 import { subjectUrl } from '../subjects'
@@ -58,6 +60,9 @@ const themes = [
   alternate={alternate}
   published={date}
 >
+  <a class="skip-article" href="#uiArticle" data-zh={zh.skipArticle}>
+    Skip to article
+  </a>
   <div class="readerbar">
     <button
       class="open-rail js"
@@ -234,7 +239,7 @@ const themes = [
     <div class="ticks"></div>
     <div id="uiPin">0%</div>
   </div>
-  <article lang={lang}>
+  <article lang={lang} id="uiArticle" tabindex="-1">
     <div class="running">
       <span>
         <i></i> {site.name.toUpperCase()}

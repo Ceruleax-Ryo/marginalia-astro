@@ -3,16 +3,15 @@ import * as zh from '../locales/zh.mjs'
 import ThemeIcon from '../components/ThemeIcon.astro'
 import LanguagePicker from '../components/LanguagePicker.astro'
 import { site, url } from '../site'
+import { languageKey } from '../languages'
 import { feeds } from '../feeds'
 import '@fontsource-variable/newsreader/standard.css'
 import '@fontsource-variable/newsreader/standard-italic.css'
 import '../styles/base.css'
 import '../styles/listing.css'
-import '../styles/article.css'
 import '../styles/print.css'
 import '../styles/responsive.css'
 import '../styles/language.css'
-import '../styles/editorial.css'
 import '../styles/reading.css'
 import '../styles/search.css'
 import '../styles/interactions.css'
@@ -25,7 +24,7 @@ interface Props {
   canonical?: string
   alternate?: string
   localizedTitle?: string
-  notFound?: boolean
+  noindex?: boolean
   published?: Date
 }
 const {
@@ -37,15 +36,33 @@ const {
   canonical,
   alternate,
   localizedTitle,
-  notFound,
+  noindex,
   published,
 } = Astro.props
+const pageUrl =
+  Astro.site && !noindex ? new URL(canonical || Astro.url.pathname, Astro.site).href : undefined
+const alternates =
+  canonical && alternate
+    ? [
+        { lang: 'en', path: en ? canonical : alternate },
+        { lang: 'zh-CN', path: en ? alternate : canonical },
+        { lang: 'x-default', path: en ? canonical : alternate },
+      ]
+    : []
+const structuredData = pageUrl &&
+  published && {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    description,
+    url: pageUrl,
+    image: new URL(url('og.png'), pageUrl).href,
+    datePublished: published.toISOString(),
+    inLanguage: en ? 'en' : 'zh-CN',
+    author: { '@type': 'Person', name: site.owner },
+  }
 const blurb = description || (reading ? title : site.subtitleEn)
-// Keep this key identical to the one in scripts/language.ts.
-const uiKey =
-  import.meta.env.BASE_URL === '/'
-    ? 'marginalia:ui'
-    : 'marginalia:' + import.meta.env.BASE_URL + ':ui'
+const uiKey = languageKey(import.meta.env.BASE_URL)
 const subscriptions = Astro.site || import.meta.env.DEV ? await feeds() : []
 const links = [
   ['contents/', zh.contents, 'Contents'],
@@ -80,18 +97,21 @@ const titleZh =
           (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         )
           document.querySelector('meta[name="theme-color"]').content = '#15171b'
-        const ui = localStorage.getItem(uiKey)
-        document.documentElement.dataset.ui =
-          ui === 'zh' || ui === 'en' ? ui : /^zh(?:-|$)/i.test(navigator.language) ? 'zh' : 'en'
       } catch {}
+      let ui
+      try {
+        ui = localStorage.getItem(uiKey)
+      } catch {}
+      document.documentElement.dataset.ui =
+        ui === 'zh' || ui === 'en' ? ui : /^zh(?:-|$)/i.test(navigator.language) ? 'zh' : 'en'
     </script>
     <title
       lang={reading ? (en ? 'en' : 'zh-CN') : undefined}
       data-zh={!reading && !cover ? titleZh + ' · ' + site.name : undefined}
     >{cover ? site.name : title + ' · ' + site.name}</title>
     <meta name="description" content={blurb} />
-    {notFound && <meta name="robots" content="noindex" />}
-    {!notFound && (
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && (
       <>
         <meta property="og:title" content={title} />
         <meta property="og:site_name" content={site.name} />
@@ -103,10 +123,7 @@ const titleZh =
         {alternate && <meta property="og:locale:alternate" content={en ? 'zh_CN' : 'en_US'} />}
         {Astro.site && (
           <>
-            <meta
-              property="og:url"
-              content={new URL(canonical || Astro.url.pathname, Astro.site).href}
-            />
+            <meta property="og:url" content={pageUrl} />
             <meta property="og:image" content={new URL(url('og.png'), Astro.site).href} />
             <meta property="og:image:width" content="1200" />
             <meta property="og:image:height" content="630" />
@@ -129,23 +146,17 @@ const titleZh =
         href={feed.href}
       />
     ))}
-    {Astro.site && !notFound && (
-      <link rel="canonical" href={new URL(canonical || Astro.url.pathname, Astro.site)} />
+    {pageUrl && <link rel="canonical" href={pageUrl} />}
+    {structuredData && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')}
+      />
     )}
-    {alternate && canonical && (
-      <>
-        <link
-          rel="alternate"
-          hreflang={en ? 'en' : 'zh-CN'}
-          href={Astro.site ? new URL(canonical, Astro.site) : canonical}
-        />
-        <link
-          rel="alternate"
-          hreflang={en ? 'zh-CN' : 'en'}
-          href={Astro.site ? new URL(alternate, Astro.site) : alternate}
-        />
-      </>
-    )}
+    {alternates.map(({ lang, path }) => (
+      <link rel="alternate" hreflang={lang} href={Astro.site ? new URL(path, Astro.site) : path} />
+    ))}
     <noscript>
       <style is:inline>
         .js,
@@ -289,34 +300,26 @@ const titleZh =
       </div>
       <div id="uiResults"></div>
     </dialog>
-    <script define:vars={{ uiKey }}>
-      // Mirror the first half of render() in scripts/language.ts, so a saved Chinese
-      // preference localizes the interface before the script bundle arrives. Keep in sync.
-      try {
-        const saved = localStorage.getItem(uiKey)
-        const mode = saved === 'zh' || saved === 'en' ? saved : 'auto'
-        const locale =
-          mode === 'auto' ? (/^zh(?:-|$)/i.test(navigator.language) ? 'zh' : 'en') : mode
-        if (locale === 'zh') {
-          const root = document.documentElement
-          root.dataset.ui = 'zh'
-          root.lang = 'zh-CN'
-          document.querySelectorAll('[data-zh]').forEach((node) => {
-            node.dataset.en ??= node.textContent?.trim() ?? ''
-            node.textContent = node.dataset.zh
-            if (node.hasAttribute('lang')) node.lang = 'zh-CN'
-          })
-          document.querySelectorAll('[data-label-zh]').forEach((node) => {
-            node.dataset.labelEn ??= node.getAttribute('aria-label') ?? ''
-            node.setAttribute('aria-label', node.dataset.labelZh)
-            if (node.hasAttribute('title')) node.setAttribute('title', node.dataset.labelZh)
-            if (node instanceof HTMLInputElement && node.dataset.placeholderZh) {
-              node.dataset.placeholderEn ??= node.placeholder
-              node.placeholder = node.dataset.placeholderZh
-            }
-          })
-        }
-      } catch {}
+    <script is:inline>
+      // Use the language selected in the head while the module bundle is loading.
+      if (document.documentElement.dataset.ui === 'zh') {
+        const root = document.documentElement
+        root.lang = 'zh-CN'
+        document.querySelectorAll('[data-zh]').forEach((node) => {
+          node.dataset.en ??= node.textContent?.trim() ?? ''
+          node.textContent = node.dataset.zh
+          if (node.hasAttribute('lang')) node.lang = 'zh-CN'
+        })
+        document.querySelectorAll('[data-label-zh]').forEach((node) => {
+          node.dataset.labelEn ??= node.getAttribute('aria-label') ?? ''
+          node.setAttribute('aria-label', node.dataset.labelZh)
+          if (node.hasAttribute('title')) node.setAttribute('title', node.dataset.labelZh)
+          if (node instanceof HTMLInputElement && node.dataset.placeholderZh) {
+            node.dataset.placeholderEn ??= node.placeholder
+            node.placeholder = node.dataset.placeholderZh
+          }
+        })
+      }
     </script>
     <script src="../scripts/site.ts"></script>
   </body>

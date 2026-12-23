@@ -1,5 +1,9 @@
 export type Preference = 'auto' | 'zh' | 'en'
 
+export function languageKey(base: string) {
+  return base === '/' ? 'marginalia:ui' : 'marginalia:' + base + ':ui'
+}
+
 export function preference(value: string | null): Preference {
   return value === 'zh' || value === 'en' ? value : 'auto'
 }

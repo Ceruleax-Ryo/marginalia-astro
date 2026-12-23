@@ -28,62 +28,64 @@ import { fold } from '../fold'
 </figure>
 <script>
   import { fold } from '../fold'
-  const plate = document.querySelector<SVGSVGElement>('.sculpture')!
-  const rings = plate.querySelectorAll('circle')
-  const toggle = document.querySelector<HTMLButtonElement>('.fold button')!
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  let paused = reduced.matches
-  let visible = false
-  let frame = 0,
-    last = 0,
-    phase = 0
-  let yaw = 0,
-    pitch = 0,
-    targetYaw = 0,
-    targetPitch = 0
+  document.querySelectorAll('.fold').forEach((figure) => {
+    const plate = figure.querySelector<SVGSVGElement>('.sculpture')!
+    const rings = plate.querySelectorAll('circle')
+    const toggle = figure.querySelector<HTMLButtonElement>('button')!
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    let paused = reduced.matches
+    let visible = false
+    let frame = 0,
+      last = 0,
+      phase = 0
+    let yaw = 0,
+      pitch = 0,
+      targetYaw = 0,
+      targetPitch = 0
 
-  function draw(now: number) {
-    frame = requestAnimationFrame(draw)
-    if (now - last < 1000 / 30 - 1) return
-    const dt = Math.min(now - last, 65) / 1000
-    last = now
-    phase += (dt * Math.PI) / 6
-    const ease = 1 - Math.exp(-5 * dt)
-    yaw += (targetYaw - yaw) * ease
-    pitch += (targetPitch - pitch) * ease
-    fold(phase, yaw, pitch).forEach(({ transform }, i) => {
-      rings[i].setAttribute('transform', transform)
+    function draw(now: number) {
+      frame = requestAnimationFrame(draw)
+      if (now - last < 1000 / 30 - 1) return
+      const dt = Math.min(now - last, 65) / 1000
+      last = now
+      phase += (dt * Math.PI) / 6
+      const ease = 1 - Math.exp(-5 * dt)
+      yaw += (targetYaw - yaw) * ease
+      pitch += (targetPitch - pitch) * ease
+      fold(phase, yaw, pitch).forEach(({ transform }, i) => {
+        rings[i].setAttribute('transform', transform)
+      })
+    }
+    function sync() {
+      cancelAnimationFrame(frame)
+      if (paused || !visible || document.hidden) return
+      last = performance.now()
+      frame = requestAnimationFrame(draw)
+    }
+    function setPaused(value: boolean) {
+      paused = value
+      toggle.classList.toggle('paused', paused)
+      toggle.title = paused ? 'Play animation' : 'Pause animation'
+      toggle.setAttribute('aria-label', toggle.title)
+      sync()
+    }
+    plate.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || paused) return
+      const box = plate.getBoundingClientRect()
+      targetYaw = ((event.clientX - box.left) / box.width - 0.5) * 0.32
+      targetPitch = ((event.clientY - box.top) / box.height - 0.5) * 0.23
     })
-  }
-  function sync() {
-    cancelAnimationFrame(frame)
-    if (paused || !visible || document.hidden) return
-    last = performance.now()
-    frame = requestAnimationFrame(draw)
-  }
-  function setPaused(value: boolean) {
-    paused = value
-    toggle.classList.toggle('paused', paused)
-    toggle.title = paused ? 'Play animation' : 'Pause animation'
-    toggle.setAttribute('aria-label', toggle.title)
-    sync()
-  }
-  plate.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse' || paused) return
-    const box = plate.getBoundingClientRect()
-    targetYaw = ((event.clientX - box.left) / box.width - 0.5) * 0.32
-    targetPitch = ((event.clientY - box.top) / box.height - 0.5) * 0.23
+    plate.addEventListener('pointerleave', () => {
+      targetYaw = targetPitch = 0
+    })
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    }).observe(plate)
+    document.addEventListener('visibilitychange', sync)
+    reduced.addEventListener('change', () => setPaused(reduced.matches))
+    toggle.addEventListener('click', () => setPaused(!paused))
+    setPaused(paused)
+    toggle.hidden = false
   })
-  plate.addEventListener('pointerleave', () => {
-    targetYaw = targetPitch = 0
-  })
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    sync()
-  }).observe(plate)
-  document.addEventListener('visibilitychange', sync)
-  reduced.addEventListener('change', () => setPaused(reduced.matches))
-  toggle.addEventListener('click', () => setPaused(!paused))
-  setPaused(paused)
-  toggle.hidden = false
 </script>

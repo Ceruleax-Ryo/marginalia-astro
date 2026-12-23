@@ -67,15 +67,22 @@ test('RSS discovery, language isolation and permanent links agree', async ({ pag
     const response = await request.get(path)
     expect(response.ok()).toBeTruthy()
     const xml = await response.text()
-    if (id === 'en') expect(await (await request.get('rss.xml')).text()).toBe(xml)
+    if (id === 'en') {
+      const root = await (await request.get('rss.xml')).text()
+      expect(root).toBe(xml.replace('/journal/en/rss.xml', '/journal/rss.xml'))
+    }
     const feed = await page.evaluate((source) => {
       const doc = new globalThis.DOMParser().parseFromString(source, 'application/xml')
       return {
+        self: doc
+          .getElementsByTagNameNS('http://www.w3.org/2005/Atom', 'link')[0]
+          ?.getAttribute('href'),
         language: doc.querySelector('language')?.textContent,
         links: Array.from(doc.querySelectorAll('item link'), (node) => node.textContent),
         description: doc.querySelector('item description')?.textContent,
       }
     }, xml)
+    expect(feed.self).toBe('https://example.org' + path)
     expect(feed.language).toBe(lang)
     expect(feed.links).toEqual([`https://example.org/journal/${id}/${slug}/`])
     expect(feed.description).toContain(id === 'en' ? 'unique needle' : 'A & B < C')
@@ -175,18 +182,37 @@ test.describe('without scripts', () => {
   })
 })
 
-test.describe('English defaults', () => {
+test.describe('Chinese browser locale', () => {
   test.use({ locale: 'zh-CN' })
-  test('language changes are explicit and persist across pages', async ({ page }) => {
+  test('first visit keeps the same navigation before and after module loading', async ({
+    page,
+  }) => {
+    const gate = Promise.withResolvers()
+    await page.route('**/*.js', async (route) => {
+      await gate.promise
+      await route.continue()
+    })
+    const nav = page.locator('header nav a')
+    try {
+      await page.goto('./', { waitUntil: 'commit' })
+      await expect(nav).toHaveText(['目录', '收藏', '关于'])
+      await expect(page.locator('html')).toHaveAttribute('data-ui', 'zh')
+    } finally {
+      gate.resolve()
+    }
+    await page.waitForLoadState('load')
+    await expect(nav).toHaveText(['目录', '收藏', '关于'])
+    await expect(page.locator('[data-language="auto"]')).toHaveAttribute('aria-pressed', 'true')
+  })
+  test('language changes persist across pages and auto restores the browser locale', async ({
+    page,
+  }) => {
     await page.goto('./')
     const html = page.locator('html')
     const picker = page.locator('.language-trigger')
-    await expect(html).toHaveAttribute('lang', 'en')
-    await expect(page.getByRole('link', { name: 'Contents', exact: true })).toBeVisible()
-    await picker.click()
-    await page.getByRole('button', { name: 'Chinese', exact: true }).click()
     await expect(html).toHaveAttribute('lang', 'zh-CN')
-    await expect(page.locator('header nav a').first()).not.toHaveText('Contents')
+    await picker.click()
+    await page.locator('[data-language="zh"]').click()
     await page.goto('contents/')
     await expect(html).toHaveAttribute('lang', 'zh-CN')
     await picker.click()
@@ -217,4 +243,71 @@ test.describe('English defaults', () => {
       expect(markup).toContain('>' + title + ' · ')
     }
   })
+})
+
+test('paired articles share one fallback and identify their own language', async ({ page }) => {
+  for (const [path, lang] of [
+    ['en/headings/', 'en'],
+    ['zh/spacing/', 'zh-CN'],
+  ]) {
+    await page.goto(path)
+    const fallback = page.locator('link[hreflang="x-default"]')
+    await expect(fallback).toHaveAttribute('href', 'https://example.org/journal/en/headings/')
+    const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
+    expect(data.url).toBe('https://example.org/journal/' + path)
+    expect(data.inLanguage).toBe(lang)
+  }
+})
+
+test('the first Tab lets readers skip the sidebar', async ({ page }) => {
+  await page.goto('en/headings/')
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Skip to article' })
+  await expect(skip).toBeFocused()
+  await expect(skip).toBeInViewport()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('article')).toBeFocused()
+})
+
+test('code uses the selected palette and prints in light colors', async ({ page }) => {
+  await page.goto('zh/spacing/')
+  const block = page.locator('pre.astro-code')
+  const colors = () =>
+    block
+      .locator('span[style]')
+      .evaluateAll((tokens) => [
+        ...new Set(tokens.map((token) => globalThis.getComputedStyle(token).color)),
+      ])
+  await expect(block).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  const light = await colors()
+  expect(light.length).toBeGreaterThanOrEqual(4)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(block).toHaveCSS('background-color', 'rgb(33, 40, 48)')
+  const dark = await colors()
+  expect(dark.length).toBeGreaterThanOrEqual(4)
+  expect(dark).not.toEqual(light)
+  await page.locator('[data-theme-choice="light"]').click()
+  expect(await colors()).toEqual(light)
+  await page.locator('[data-theme-choice="dark"]').click()
+  expect(await colors()).toEqual(dark)
+  await page.emulateMedia({ media: 'print' })
+  await expect(block).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  expect(await colors()).toEqual(light)
+})
+
+test('repeated interactive figures use separate controls and SVG references', async ({ page }) => {
+  await page.goto('zh/spacing/')
+  const plots = page.locator('.attention')
+  await plots.nth(1).locator('button').first().click()
+  await expect(plots.locator('[aria-pressed="true"]')).toHaveText(['it', 'The'])
+  for (const selector of ['.fold', '.dipole']) {
+    const controls = page.locator(selector + ' button')
+    await controls.nth(1).click()
+    await expect(controls.first()).toHaveAttribute('aria-label', 'Play animation')
+    await expect(controls.nth(1)).toHaveAttribute('aria-label', 'Pause animation')
+  }
+  const ids = await page
+    .locator('.dipole [id]')
+    .evaluateAll((nodes) => nodes.map((node) => node.id))
+  expect(new Set(ids).size).toBe(ids.length)
 })

@@ -1,3 +1,6 @@
+.blue {
+  color: var(--blue);
+}
 .mast {
   padding: 53px 0 39px;
 }
@@ -13,6 +16,9 @@
   overflow-wrap: anywhere;
 }
 .mast h1::before {
+  display: inline-block;
+  vertical-align: -1px;
+  background: repeating-linear-gradient(110deg, var(--blue) 0px 2px, transparent 2px 4px);
   content: '';
   flex-shrink: 0;
   width: 30px;
@@ -331,5 +337,29 @@ body {
   .mast h1 {
     flex-wrap: wrap;
     row-gap: 6px;
+  }
+}
+@media (max-width: 600px) {
+  .mast {
+    padding: 34px 0 30px;
+  }
+  .mast h1 {
+    gap: 13px;
+    font-size: 30px;
+  }
+  .mast h1::before {
+    height: 22px;
+    width: 20px;
+  }
+}
+@media (max-width: 360px) {
+  .mast p {
+    font-size: 13px;
+  }
+}
+@media (forced-colors: active) {
+  .filter-mark {
+    background: ButtonText;
+    forced-color-adjust: none;
   }
 }

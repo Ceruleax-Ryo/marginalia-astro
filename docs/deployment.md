@@ -23,7 +23,9 @@ Set `SITE_URL` to the public origin, such as `https://example.org`. Put any proj
 
 Each language with published posts gets its own feed at `en/rss.xml` or `zh/rss.xml` under the site base. The shorter `rss.xml` path serves the English feed when available, otherwise the Chinese feed. Each item includes the post’s title, permanent URL, publication date, and abstract or opening excerpt. Readers can subscribe from the footer or use feed discovery in the page head.
 
-The build also writes `sitemap.xml`, listing every public page with the date of its latest post. Article pages carry Open Graph and Twitter Card tags with the site’s preview card, `public/og.png`. Share a post link in a chat app or on a social network to see it. Regenerate the card after changing the cover drawing or its colors with `npm run og`.
+The build also writes `sitemap.xml` and a `robots.txt` that points to it. Crawlers read `robots.txt` at the domain root, so a subdirectory deployment needs the host’s root file to advertise its sitemap. The device-local Saved page carries `noindex` and stays out of the sitemap.
+
+With `SITE_URL` set, article pages include `BlogPosting` structured data. Open Graph and Twitter Card tags use the site’s preview card, `public/og.png`. Share a post link in a chat app or on a social network to see it. Regenerate the card after changing the cover drawing or its colors with `npm run og`.
 
 The build includes `404.html`. On a custom host, serve it for missing paths with HTTP status 404 and keep the requested URL in the address bar. The page links to Contents and the three latest posts. Press `/` to search.
 
@@ -33,7 +35,7 @@ The [cover](../src/components/Dipole.astro) shows a magnetic dipole. At build ti
 
 Readers can pause the animation for the rest of the tab session. It starts paused when the reader prefers reduced motion. Without JavaScript, the same drawing appears as a still.
 
-Edit [theme colors](../src/styles/theme.css), [cover layout](../src/styles/cover.css), and [reading styles](../src/styles/reading.css) independently.
+Edit [theme colors](../src/styles/theme.css), [cover layout](../src/styles/cover.css), [dipole styles](../src/styles/dipole.css), and [reading styles](../src/styles/reading.css) independently.
 
 ## Build and check
 

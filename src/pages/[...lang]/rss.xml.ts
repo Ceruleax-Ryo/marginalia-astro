@@ -26,11 +26,13 @@ async function summary(post: Post) {
 export const GET: APIRoute = async (context) => {
   const feed: Awaited<ReturnType<typeof feeds>>[number] = context.props.feed
   const home = new URL(url(), context.site ?? context.url)
+  const self = new URL(context.url.pathname, home).href.replaceAll('&', '&amp;')
   return rss({
     title: site.name + ' · ' + feed.label,
     description: feed.description,
     site: home,
-    customData: `<language>${feed.lang}</language>`,
+    xmlns: { atom: 'http://www.w3.org/2005/Atom' },
+    customData: `<language>${feed.lang}</language><atom:link href="${self}" rel="self" type="application/rss+xml" />`,
     items: await Promise.all(
       feed.posts.map(async (post) => ({
         title: post.data.title,

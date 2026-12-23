@@ -26,9 +26,12 @@ function checkPage(path) {
   assert.ok(html.includes(`data-index="${base}search.json"`), `Search URL on ${path}`)
   assert.ok(html.includes(`href="${base}favicon.svg"`), `Favicon on ${path}`)
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
-  const expected = config.site ? new URL(base + path, config.site).href : undefined
+  const noindex = path === 'saved/'
+  assert.equal(html.includes('name="robots" content="noindex"'), noindex, `Indexing on ${path}`)
+  const expected = config.site && !noindex ? new URL(base + path, config.site).href : undefined
   assert.equal(canonical, expected, `Canonical URL on ${path}`)
-  if (config.site) {
+  if (noindex) assert.ok(!html.includes('property="og:url"'))
+  if (expected) {
     assert.ok(html.includes('<meta property="og:title"'), `OG title on ${path}`)
     assert.ok(
       html.includes(`content="${new URL(base + 'og.png', config.site).href}"`),
@@ -67,7 +70,12 @@ for (const lang of feeds) {
     [...xml.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]),
     [base, ...expected.map((post) => post.href)].map((path) => new URL(path, config.site).href),
   )
-  if (lang === feeds[0]) assert.equal(read('rss.xml'), xml)
+  const feedUrl = new URL(base + lang + '/rss.xml', config.site).href
+  assert.ok(xml.includes(`<atom:link href="${feedUrl}" rel="self"`))
+  if (lang === feeds[0]) {
+    const rootFeed = new URL(base + 'rss.xml', config.site).href
+    assert.equal(read('rss.xml'), xml.replace(feedUrl, rootFeed))
+  }
 }
 
 const subjects = read('subjects/index.html').match(/<ol\b[^>]*>(.*?)<\/ol>/s)?.[1] ?? ''
@@ -118,13 +126,23 @@ for (const { href, lang } of posts) {
   assert.ok(row, `Not in contents: ${href}`)
   const html = checkPage(href.slice(base.length))
   assert.ok(html.includes(`<html lang="${lang}"`) && html.includes(`<article lang="${lang}"`), href)
+  if (config.site) {
+    const data = JSON.parse(
+      html.match(/<script type="application\/ld\+json">(.+?)<\/script>/s)?.[1],
+    )
+    assert.equal(data['@type'], 'BlogPosting')
+    assert.equal(data.url, alternateUrl(href))
+    assert.equal(data.inLanguage, lang)
+  }
   const link = html.match(/<a class="edition"[^>]*>/)?.[0]
   assert.equal(row.includes('data-paired'), !!link, `Language badge on ${href}`)
   const tags = html.match(/<link rel="alternate" hreflang="[^"]+"[^>]*>/g) ?? []
-  assert.equal(tags.length, link ? 2 : 0, `Alternate metadata on ${href}`)
+  assert.equal(tags.length, link ? 3 : 0, `Alternate metadata on ${href}`)
   if (!link) continue
   const target = link.match(/href="([^"]+)"/)?.[1]
   const other = lang === 'en' ? 'zh-CN' : 'en'
+  const fallback = alternateUrl(lang === 'en' ? href : target)
+  assert.ok(tags.some((tag) => tag.includes(`hreflang="x-default" href="${fallback}"`)))
   assert.equal(languages.get(target), other, `Translation target on ${href}`)
   assert.ok(link.includes(`hreflang="${other}"`), href)
   for (const path of [href, target]) {
@@ -142,13 +160,16 @@ for (const { href, lang } of posts) {
 for (const [href, target] of editions) {
   assert.equal(editions.get(target), href, `Missing return link from ${target}`)
 }
+const robots = read('robots.txt')
+assert.equal(robots.includes('Sitemap:'), !!config.site)
+if (config.site) assert.ok(robots.includes(new URL(base + 'sitemap.xml', config.site).href))
 const map = read('sitemap.xml')
 if (config.site) {
   const absolute = (path) => new URL(path, config.site).href
   const locs = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
   const pages = [
     ...new Set([
-      ...sections.map((path) => absolute(base + path)),
+      ...sections.filter((path) => path !== 'saved/').map((path) => absolute(base + path)),
       ...[...subjects.matchAll(/<a href="([^"]+)"/g)].map(([, href]) => absolute(href)),
       ...posts.map((post) => absolute(post.href)),
     ]),

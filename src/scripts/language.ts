@@ -1,17 +1,14 @@
 import * as zh from '../locales/zh.mjs'
-import { preference, resolveLanguage, type Preference } from '../languages'
+import { languageKey, preference, resolveLanguage, type Preference } from '../languages'
 
 // Keep article text, chapter titles and content filters independent from UI preferences.
 const root = document.documentElement
-const key =
-  import.meta.env.BASE_URL === '/'
-    ? 'marginalia:ui'
-    : 'marginalia:' + import.meta.env.BASE_URL + ':ui'
+const key = languageKey(import.meta.env.BASE_URL)
 const picker = document.querySelector<HTMLElement>('.language-picker')!
 const trigger = picker.querySelector<HTMLButtonElement>('.language-trigger')!
 const list = picker.querySelector<HTMLElement>('#uiLanguageList')!
 const choices = [...list.querySelectorAll<HTMLButtonElement>('[data-language]')]
-let mode: Preference = 'en'
+let mode: Preference = 'auto'
 export let en = true
 
 function render(next: Preference) {
@@ -19,7 +16,7 @@ function render(next: Preference) {
   const locale = resolveLanguage(mode, navigator.language)
   en = locale === 'en'
   // Site.astro repeats the first half of this swap in an inline script so a
-  // saved Chinese preference paints before the bundle arrives. Keep in sync.
+  // Chinese interface paints before the bundle arrives. Keep in sync.
   root.dataset.ui = locale
   // Only explicitly marked interface strings participate in translation.
   root.lang = en ? 'en' : 'zh-CN'
@@ -51,7 +48,7 @@ function render(next: Preference) {
 
 function syncLanguage() {
   try {
-    mode = preference(localStorage.getItem(key) ?? 'en')
+    mode = preference(localStorage.getItem(key))
   } catch {
     /* Keep the current choice in memory when storage is blocked. */
   }

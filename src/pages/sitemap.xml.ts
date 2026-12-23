@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({ site }) => {
     )
   }
 
-  for (const path of ['', 'contents/', 'saved/', 'about/', 'archive/', 'subjects/']) {
+  for (const path of ['', 'contents/', 'about/', 'archive/', 'subjects/']) {
     add(path, newest(posts))
   }
   for (const { slug, posts: group } of topics) {

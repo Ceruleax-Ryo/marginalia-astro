@@ -27,8 +27,8 @@ Install the test browser once with `npx playwright install chromium`. To use an 
 - Keep Markdown heading IDs available to authors. Prefix interface IDs with `ui` followed by a capital letter, as in `uiFind`.
 - Cover parsing and search changes in [unit tests](tests/unit). Add browser cases for behavior that depends on layout, focus, or storage.
 
-## Dependency pins
+## Markdown dependencies
 
-`@astrojs/markdown-remark` is pinned to the exact version Astro uses internally, so the rehype plugin in `astro.config.mjs` runs inside Astro’s own Markdown pipeline. After upgrading Astro, run `npm ls @astrojs/markdown-remark` and repin it to the single version that appears. A duplicate copy fails silently, skipping article metadata in search and word counts.
+Astro and MDX share `@astrojs/markdown-remark` as a peer dependency. After upgrades, run `npm ls @astrojs/markdown-remark` to confirm that both resolve to one copy. Configure article metadata once in `markdown.processor` so both formats contribute text to search and word counts.
 
 Describe the visible change and how you verified it. Include before and after screenshots for visual work, ideally in both color schemes.

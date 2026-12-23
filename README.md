@@ -5,7 +5,7 @@
 **An Astro journal template for long-form essays, reading notes, and interactive figures.**
 
 [![CI](https://github.com/Ceruleax-Ryo/marginalia-astro/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ceruleax-Ryo/marginalia-astro/actions/workflows/ci.yml)
-![Astro](https://img.shields.io/badge/Astro-6-ff5d01?style=flat-square&logo=astro&logoColor=white)
+![Astro](https://img.shields.io/badge/Astro-7-ff5d01?style=flat-square&logo=astro&logoColor=white)
 ![Node.js 24](https://img.shields.io/badge/Node.js-24-5fa04e?style=flat-square&logo=node.js&logoColor=white)
 [![MIT License](https://img.shields.io/badge/License-MIT-385876?style=flat-square)](LICENSE)
 

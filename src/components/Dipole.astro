@@ -1,7 +1,12 @@
 ---
 import { fieldLine, inclination, radius } from '../dipole'
 import * as zh from '../locales/zh.mjs'
+import '../styles/dipole.css'
 
+// SVG fragment identifiers share a namespace across the entire document.
+const locals = Astro.locals as { dipoleCount?: number }
+locals.dipoleCount = (locals.dipoleCount ?? 0) + 1
+const prefix = 'd' + locals.dipoleCount
 const count = 26
 const shell = Array.from({ length: count }, (_, i) => {
   const angle = ((i + 0.5) * Math.PI) / count - Math.PI / 2
@@ -12,7 +17,7 @@ const latitudes = Array.from({ length: 43 }, (_, i) => {
   const angle = ((i - 21) * Math.PI) / 44
   const x = radius * Math.cos(angle)
   const y = radius * Math.sin(angle) * Math.cos(inclination)
-  return `M${-x} ${y}a${x} ${x * Math.sin(inclination)} 0 0 0 ${2 * x} 0`
+  return `M-${x.toFixed(2)} ${y.toFixed(2)}a${x.toFixed(2)} ${(x * Math.sin(inclination)).toFixed(2)} 0 0 0 ${(2 * x).toFixed(2)} 0`
 })
 ---
 
@@ -28,24 +33,24 @@ const latitudes = Array.from({ length: 43 }, (_, i) => {
     fill="none"
   >
     <defs>
-      <radialGradient id="globe" cx="28%" cy="20%" r="82%">
+      <radialGradient id={prefix + 'g'} cx="28%" cy="20%" r="82%">
         <stop stop-color="var(--paper)" />
         <stop offset=".35" stop-color="var(--plot-gap)" />
         <stop offset=".9" stop-color="currentColor" />
         <stop offset="1" stop-color="var(--pole)" />
       </radialGradient>
       {shell.map((d, i) => (
-        <path id={'line-' + i} d={d} pathLength="1000" />
+        <path id={prefix + '-' + i} d={d} pathLength="1000" />
       ))}
-      <path id="section" d={section.join('')} />
+      <path id={prefix + 's'} d={section.join('')} />
     </defs>
     <g transform="rotate(18)">
       {[-1, 1].map((side) => (
         <g transform={'scale(' + side + ' 1)'}>
           {shell.map((_, i) => (
-            <use href={'#line-' + i} opacity={i < count / 2 ? 0.26 : 0.72} />
+            <use href={'#' + prefix + '-' + i} opacity={i < count / 2 ? 0.26 : 0.72} />
           ))}
-          <use href="#section" opacity=".8" />
+          <use href={'#' + prefix + 's'} opacity=".8" />
           {shell.map((_, i) => {
             const period = 5 + 1.5 * Math.cos((i * Math.PI) / count)
             // A golden-ratio phase shift spreads the dots across neighboring paths.
@@ -56,8 +61,8 @@ const latitudes = Array.from({ length: 43 }, (_, i) => {
                 style={`animation-duration:${period.toFixed(3)}s;animation-delay:${delay.toFixed(3)}s`}
                 opacity={i < count / 2 ? 0.56 : 1}
               >
-                <use href={'#line-' + i} stroke-dasharray="0 1000" stroke-width="5" />
-                <use href={'#line-' + i} stroke-dasharray="0 981 19 0" stroke-width="2" />
+                <use href={'#' + prefix + '-' + i} stroke-dasharray="0 1000" stroke-width="5" />
+                <use href={'#' + prefix + '-' + i} stroke-dasharray="0 981 19 0" stroke-width="2" />
               </g>
             )
           })}
@@ -68,7 +73,7 @@ const latitudes = Array.from({ length: 43 }, (_, i) => {
         <text y="-174">N</text>
         <text y="187">S</text>
       </g>
-      <circle r={radius} fill="url(#globe)" stroke-width="1.5" />
+      <circle r={radius} fill={`url(#${prefix}g)`} stroke-width="1.5" />
       <path d={latitudes.join('')} stroke="var(--paper)" opacity=".7" stroke-width=".85" />
       <path d={latitudes[21]} stroke="var(--paper)" stroke-width="1.65" />
     </g>
@@ -89,43 +94,44 @@ const latitudes = Array.from({ length: 43 }, (_, i) => {
   import * as zh from '../locales/zh.mjs'
   import { en } from '../scripts/language'
 
-  const figure = document.querySelector<HTMLElement>('.dipole')!
-  const toggle = figure.querySelector<HTMLButtonElement>('.motion')!
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const pauseKey = 'marginalia:motion:' + location.pathname
-  function shouldPause() {
-    try {
-      return reduced.matches || sessionStorage.getItem(pauseKey) === 'paused'
-    } catch {
-      return reduced.matches
+  document.querySelectorAll<HTMLElement>('.dipole').forEach((figure, index) => {
+    const toggle = figure.querySelector<HTMLButtonElement>('.motion')!
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const pauseKey = 'marginalia:motion:' + location.pathname + (index ? ':' + index : '')
+    function shouldPause() {
+      try {
+        return reduced.matches || sessionStorage.getItem(pauseKey) === 'paused'
+      } catch {
+        return reduced.matches
+      }
     }
-  }
-  let paused = shouldPause()
-  let visible = false
-  function update() {
-    figure.toggleAttribute('data-playing', visible && !paused && !document.hidden)
-    toggle.classList.toggle('paused', paused)
-    toggle.title = paused ? (en ? 'Play animation' : zh.play) : en ? 'Pause animation' : zh.pause
-    toggle.setAttribute('aria-label', toggle.title)
-  }
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
+    let paused = shouldPause()
+    let visible = false
+    function update() {
+      figure.toggleAttribute('data-playing', visible && !paused && !document.hidden)
+      toggle.classList.toggle('paused', paused)
+      toggle.title = paused ? (en ? 'Play animation' : zh.play) : en ? 'Pause animation' : zh.pause
+      toggle.setAttribute('aria-label', toggle.title)
+    }
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      update()
+    }).observe(figure)
+    window.addEventListener('ui-change', update)
+    document.addEventListener('visibilitychange', update)
+    reduced.addEventListener('change', () => {
+      paused = shouldPause()
+      update()
+    })
+    toggle.addEventListener('click', () => {
+      paused = !paused
+      try {
+        if (paused) sessionStorage.setItem(pauseKey, 'paused')
+        else sessionStorage.removeItem(pauseKey)
+      } catch {}
+      update()
+    })
     update()
-  }).observe(figure)
-  window.addEventListener('ui-change', update)
-  document.addEventListener('visibilitychange', update)
-  reduced.addEventListener('change', () => {
-    paused = shouldPause()
-    update()
+    toggle.hidden = false
   })
-  toggle.addEventListener('click', () => {
-    paused = !paused
-    try {
-      if (paused) sessionStorage.setItem(pauseKey, 'paused')
-      else sessionStorage.removeItem(pauseKey)
-    } catch {}
-    update()
-  })
-  update()
-  toggle.hidden = false
 </script>

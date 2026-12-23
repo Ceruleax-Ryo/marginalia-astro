@@ -48,18 +48,12 @@
 .part pre span {
   color: var(--shiki-light) !important;
   background-color: var(--shiki-light-bg) !important;
-  font-style: var(--shiki-light-font-style) !important;
-  font-weight: var(--shiki-light-font-weight) !important;
-  text-decoration: var(--shiki-light-text-decoration) !important;
 }
 @media screen and (prefers-color-scheme: dark) {
   .part pre,
   .part pre span {
     color: var(--shiki-dark) !important;
     background-color: var(--shiki-dark-bg) !important;
-    font-style: var(--shiki-dark-font-style) !important;
-    font-weight: var(--shiki-dark-font-weight) !important;
-    text-decoration: var(--shiki-dark-text-decoration) !important;
   }
 }
 @media screen {
@@ -67,18 +61,12 @@
   html[data-theme='dark'] .part pre span {
     color: var(--shiki-dark) !important;
     background-color: var(--shiki-dark-bg) !important;
-    font-style: var(--shiki-dark-font-style) !important;
-    font-weight: var(--shiki-dark-font-weight) !important;
-    text-decoration: var(--shiki-dark-text-decoration) !important;
   }
 }
 html[data-theme='light'] .part pre,
 html[data-theme='light'] .part pre span {
   color: var(--shiki-light) !important;
   background-color: var(--shiki-light-bg) !important;
-  font-style: var(--shiki-light-font-style) !important;
-  font-weight: var(--shiki-light-font-weight) !important;
-  text-decoration: var(--shiki-light-text-decoration) !important;
 }
 .part code {
   font: 0.88em/1.7 var(--mono);
